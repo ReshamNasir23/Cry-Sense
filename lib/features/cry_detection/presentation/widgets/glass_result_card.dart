@@ -19,6 +19,8 @@ class GlassResultCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return AnimatedContainer(
       duration: const Duration(milliseconds: 320),
       decoration: BoxDecoration(
@@ -40,8 +42,12 @@ class GlassResultCard extends StatelessWidget {
             decoration: BoxDecoration(
               gradient: LinearGradient(
                 colors: [
-                  Colors.white.withValues(alpha: 0.75),
-                  AppColors.primary.withValues(alpha: 0.17),
+                  isDark
+                      ? const Color(0xFF1F2E43).withValues(alpha: 0.82)
+                      : Colors.white.withValues(alpha: 0.75),
+                  isDark
+                      ? const Color(0xFF2A2E43).withValues(alpha: 0.82)
+                      : AppColors.primary.withValues(alpha: 0.17),
                 ],
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
@@ -56,7 +62,7 @@ class GlassResultCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Icon(icon, color: AppColors.textPrimary),
+                Icon(icon, color: Theme.of(context).colorScheme.onSurface),
                 const Spacer(),
                 Text(
                   label,

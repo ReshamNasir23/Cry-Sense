@@ -32,10 +32,12 @@ import 'package:cry_sense/features/profile/data/datasources/profile_local_dataso
 import 'package:cry_sense/features/profile/data/repositories/profile_repository_impl.dart';
 import 'package:cry_sense/features/profile/domain/repositories/profile_repository.dart';
 import 'package:cry_sense/features/profile/domain/usecases/get_baby_profile_usecase.dart';
+import 'package:cry_sense/features/profile/domain/usecases/get_dark_mode_usecase.dart';
 import 'package:cry_sense/features/profile/domain/usecases/get_notifications_usecase.dart';
 import 'package:cry_sense/features/profile/domain/usecases/get_parent_profile_usecase.dart';
 import 'package:cry_sense/features/profile/domain/usecases/save_baby_profile_usecase.dart';
 import 'package:cry_sense/features/profile/domain/usecases/save_parent_profile_usecase.dart';
+import 'package:cry_sense/features/profile/domain/usecases/update_dark_mode_usecase.dart';
 import 'package:cry_sense/features/profile/domain/usecases/update_notifications_usecase.dart';
 import 'package:cry_sense/features/profile/presentation/controllers/profile_provider.dart';
 import 'package:get_it/get_it.dart';
@@ -89,6 +91,7 @@ Future<void> initializeDependencies() async {
         serviceLocator<PredictCryUseCase>(),
         serviceLocator<SaveHistoryUseCase>(),
         serviceLocator<FetchHistoryUseCase>(),
+        serviceLocator<GetBabyProfileUseCase>(),
       ),
     )
     ..registerLazySingleton<HistoryLocalDataSource>(
@@ -123,6 +126,8 @@ Future<void> initializeDependencies() async {
     ..registerLazySingleton(() => SaveBabyProfileUseCase(serviceLocator<ProfileRepository>()))
     ..registerLazySingleton(() => UpdateNotificationsUseCase(serviceLocator<ProfileRepository>()))
     ..registerLazySingleton(() => GetNotificationsUseCase(serviceLocator<ProfileRepository>()))
+    ..registerLazySingleton(() => UpdateDarkModeUseCase(serviceLocator<ProfileRepository>()))
+    ..registerLazySingleton(() => GetDarkModeUseCase(serviceLocator<ProfileRepository>()))
     ..registerFactory(
       () => ProfileProvider(
         serviceLocator<GetParentProfileUseCase>(),
@@ -131,6 +136,8 @@ Future<void> initializeDependencies() async {
         serviceLocator<SaveBabyProfileUseCase>(),
         serviceLocator<UpdateNotificationsUseCase>(),
         serviceLocator<GetNotificationsUseCase>(),
+        serviceLocator<UpdateDarkModeUseCase>(),
+        serviceLocator<GetDarkModeUseCase>(),
       ),
     );
 }

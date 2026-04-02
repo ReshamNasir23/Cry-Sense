@@ -11,6 +11,8 @@ class TipDetailScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final title = tip.title;
     final body = tip.content;
+    final scheme = Theme.of(context).colorScheme;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Scaffold(
       body: CustomScrollView(
@@ -18,13 +20,15 @@ class TipDetailScreen extends StatelessWidget {
         slivers: [
           SliverAppBar(
             pinned: true,
-            expandedHeight: 220,
+            expandedHeight: 170,
             backgroundColor: Colors.transparent,
             flexibleSpace: FlexibleSpaceBar(
               background: Container(
-                decoration: const BoxDecoration(
+                decoration: BoxDecoration(
                   gradient: LinearGradient(
-                    colors: [AppColors.primary, AppColors.secondary],
+                    colors: isDark
+                        ? const [Color(0xFF223247), Color(0xFF3D3343)]
+                        : const [AppColors.primary, AppColors.secondary],
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
                   ),
@@ -39,13 +43,15 @@ class TipDetailScreen extends StatelessWidget {
                         Hero(
                           tag: 'tip_icon_${tip.id}',
                           child: Container(
-                            width: 52,
-                            height: 52,
+                            width: 42,
+                            height: 42,
                             decoration: BoxDecoration(
-                              color: Colors.white.withValues(alpha: 0.35),
+                              color: isDark
+                                  ? Colors.white.withValues(alpha: 0.14)
+                                  : Colors.white.withValues(alpha: 0.35),
                               borderRadius: BorderRadius.circular(16),
                             ),
-                            child: const Icon(Icons.auto_awesome_rounded, color: AppColors.textPrimary),
+                            child: Icon(Icons.auto_awesome_rounded, color: scheme.onSurface),
                           ),
                         ),
                         const SizedBox(height: 14),
@@ -53,7 +59,7 @@ class TipDetailScreen extends StatelessWidget {
                           duration: const Duration(milliseconds: 300),
                           style: Theme.of(context).textTheme.headlineSmall!.copyWith(
                                 fontWeight: FontWeight.w700,
-                                color: AppColors.textPrimary,
+                                color: scheme.onSurface,
                               ),
                           child: Text(title),
                         ),
@@ -113,16 +119,18 @@ class _DetailPanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: Theme.of(context).colorScheme.surface,
         borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: AppColors.cardBorder),
-        boxShadow: const [
+        border: Border.all(color: Theme.of(context).dividerColor),
+        boxShadow: [
           BoxShadow(
-            color: Color(0x122C3E50),
+            color: isDark ? Colors.black.withValues(alpha: 0.25) : const Color(0x122C3E50),
             blurRadius: 14,
             offset: Offset(0, 8),
           ),
@@ -133,7 +141,7 @@ class _DetailPanel extends StatelessWidget {
         children: [
           Row(
             children: [
-              Icon(icon, size: 20, color: AppColors.textPrimary),
+              Icon(icon, size: 20, color: Theme.of(context).colorScheme.onSurface),
               const SizedBox(width: 8),
               Text(
                 title,

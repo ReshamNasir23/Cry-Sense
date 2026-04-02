@@ -2,7 +2,6 @@ import 'package:cry_sense/core/routes/app_router.dart';
 import 'package:cry_sense/core/routes/app_routes.dart';
 import 'package:cry_sense/core/services/injection_container.dart';
 import 'package:cry_sense/core/theme/app_theme.dart';
-import 'package:cry_sense/core/constants/app_colors.dart';
 import 'package:cry_sense/features/auth/presentation/controllers/auth_provider.dart';
 import 'package:cry_sense/features/cry_detection/presentation/controllers/cry_detection_provider.dart';
 import 'package:cry_sense/features/history/presentation/controllers/history_provider.dart';
@@ -25,29 +24,37 @@ class CrySenseApp extends StatelessWidget {
         ),
         ChangeNotifierProvider<HistoryProvider>(create: (_) => serviceLocator<HistoryProvider>()),
         ChangeNotifierProvider<TipsProvider>(create: (_) => serviceLocator<TipsProvider>()),
-        ChangeNotifierProvider<ProfileProvider>(create: (_) => serviceLocator<ProfileProvider>()),
+        ChangeNotifierProvider<ProfileProvider>(
+          create: (_) => serviceLocator<ProfileProvider>()..load(),
+        ),
       ],
-      child: MaterialApp(
-        title: 'CrySense',
-        debugShowCheckedModeBanner: false,
-        theme: AppTheme.lightTheme,
-        initialRoute: AppRoutes.splash,
-        onGenerateRoute: AppRouter.onGenerateRoute,
-        builder: (context, child) {
-          final baseTheme = Theme.of(context);
-          final transparentScaffoldTheme = baseTheme.copyWith(
-            scaffoldBackgroundColor: Colors.transparent,
-            canvasColor: Colors.transparent,
-          );
+      child: Consumer<ProfileProvider>(
+        builder: (context, profileProvider, _) {
+          return MaterialApp(
+            title: 'CrySense',
+            debugShowCheckedModeBanner: false,
+            theme: AppTheme.lightTheme,
+            darkTheme: AppTheme.darkTheme,
+            themeMode: profileProvider.darkModeEnabled ? ThemeMode.dark : ThemeMode.light,
+            initialRoute: AppRoutes.splash,
+            onGenerateRoute: AppRouter.onGenerateRoute,
+            builder: (context, child) {
+              final baseTheme = Theme.of(context);
+              final transparentScaffoldTheme = baseTheme.copyWith(
+                scaffoldBackgroundColor: Colors.transparent,
+                canvasColor: Colors.transparent,
+              );
 
-          return Container(
-            color: AppColors.scaffoldBackground,
-            child: SoftPlayBackground(
-              child: Theme(
-                data: transparentScaffoldTheme,
-                child: child ?? const SizedBox.shrink(),
-              ),
-            ),
+              return Container(
+                color: baseTheme.colorScheme.surface,
+                child: SoftPlayBackground(
+                  child: Theme(
+                    data: transparentScaffoldTheme,
+                    child: child ?? const SizedBox.shrink(),
+                  ),
+                ),
+              );
+            },
           );
         },
       ),

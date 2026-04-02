@@ -54,7 +54,7 @@ class _RecordingScreenState extends State<RecordingScreen> {
                   alignment: Alignment.center,
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(12),
-                    color: Colors.white,
+                    color: Theme.of(context).colorScheme.surface,
                   ),
                   child: const Text('Waveform preview'),
                 ),

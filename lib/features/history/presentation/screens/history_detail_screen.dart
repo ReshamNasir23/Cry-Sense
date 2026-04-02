@@ -11,6 +11,8 @@ class HistoryDetailScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final confidence = (item.confidence * 100).toStringAsFixed(0);
+    final scheme = Theme.of(context).colorScheme;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Scaffold(
       body: CustomScrollView(
@@ -22,9 +24,11 @@ class HistoryDetailScreen extends StatelessWidget {
             backgroundColor: Colors.transparent,
             flexibleSpace: FlexibleSpaceBar(
               background: Container(
-                decoration: const BoxDecoration(
+                decoration: BoxDecoration(
                   gradient: LinearGradient(
-                    colors: [AppColors.primary, AppColors.secondary],
+                    colors: isDark
+                        ? const [Color(0xFF223247), Color(0xFF3D3343)]
+                        : const [AppColors.primary, AppColors.secondary],
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
                   ),
@@ -40,24 +44,28 @@ class HistoryDetailScreen extends StatelessWidget {
                           width: 52,
                           height: 52,
                           decoration: BoxDecoration(
-                            color: Colors.white.withValues(alpha: 0.38),
+                            color: isDark
+                                ? Colors.white.withValues(alpha: 0.14)
+                                : Colors.white.withValues(alpha: 0.38),
                             borderRadius: BorderRadius.circular(15),
                           ),
-                          child: const Icon(Icons.auto_graph_rounded, color: AppColors.textPrimary),
+                          child: Icon(Icons.auto_graph_rounded, color: scheme.onSurface),
                         ),
                         const SizedBox(height: 14),
                         Text(
                           _titleCase(item.category),
                           style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                                 fontWeight: FontWeight.w700,
-                                color: AppColors.textPrimary,
+                              color: scheme.onSurface,
                               ),
                         ),
                         const SizedBox(height: 8),
                         Container(
                           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                           decoration: BoxDecoration(
-                            color: Colors.white.withValues(alpha: 0.44),
+                            color: isDark
+                                ? Colors.white.withValues(alpha: 0.18)
+                                : Colors.white.withValues(alpha: 0.44),
                             borderRadius: BorderRadius.circular(999),
                           ),
                           child: Text('Confidence $confidence%'),
@@ -139,15 +147,17 @@ class _DetailTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return Container(
       width: double.infinity,
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: Theme.of(context).colorScheme.surface,
         borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: AppColors.cardBorder),
-        boxShadow: const [
+        border: Border.all(color: Theme.of(context).dividerColor),
+        boxShadow: [
           BoxShadow(
-            color: Color(0x112C3E50),
+            color: isDark ? Colors.black.withValues(alpha: 0.25) : const Color(0x112C3E50),
             blurRadius: 14,
             offset: Offset(0, 8),
           ),
@@ -159,7 +169,7 @@ class _DetailTile extends StatelessWidget {
         children: [
           Row(
             children: [
-              Icon(icon, size: 20, color: AppColors.textPrimary),
+              Icon(icon, size: 20, color: Theme.of(context).colorScheme.onSurface),
               const SizedBox(width: 8),
               Text(
                 title,

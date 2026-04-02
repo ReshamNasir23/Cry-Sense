@@ -36,6 +36,8 @@ class _HistoryListScreenState extends State<HistoryListScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return Consumer<HistoryProvider>(
       builder: (context, provider, child) {
         return AnimatedSwitcher(
@@ -51,12 +53,14 @@ class _HistoryListScreenState extends State<HistoryListScreen> {
                         child: Container(
                           decoration: BoxDecoration(
                             borderRadius: BorderRadius.circular(24),
-                            gradient: const LinearGradient(
-                              colors: [Color(0xFFF3F8FF), Color(0xFFFDF6F2)],
+                            gradient: LinearGradient(
+                              colors: isDark
+                                  ? const [Color(0xFF1C2A3C), Color(0xFF2A2436)]
+                                  : const [Color(0xFFF3F8FF), Color(0xFFFDF6F2)],
                               begin: Alignment.topLeft,
                               end: Alignment.bottomRight,
                             ),
-                            border: Border.all(color: AppColors.cardBorder),
+                            border: Border.all(color: Theme.of(context).dividerColor),
                           ),
                           padding: const EdgeInsets.all(16),
                           child: Column(
@@ -100,7 +104,7 @@ class _HistoryListScreenState extends State<HistoryListScreen> {
                                   ),
                             border: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(20),
-                              borderSide: const BorderSide(color: AppColors.cardBorder),
+                              borderSide: BorderSide(color: Theme.of(context).dividerColor),
                             ),
                           ),
                         ),
@@ -135,7 +139,45 @@ class _HistoryListScreenState extends State<HistoryListScreen> {
                               },
                               child: Padding(
                                 padding: const EdgeInsets.only(bottom: 12),
-                                child: _HistoryTile(item: item),
+                                child: _HistoryTile(
+                                  item: item,
+                                  onLongPress: () async {
+                                    final shouldDelete = await showDialog<bool>(
+                                      context: context,
+                                      builder: (dialogContext) {
+                                        return AlertDialog(
+                                          title: const Text('Delete history item?'),
+                                          content: Text(
+                                            'Delete ${_titleCase(item.category)} from history?',
+                                          ),
+                                          actions: [
+                                            TextButton(
+                                              onPressed: () => Navigator.pop(dialogContext, false),
+                                              child: const Text('Cancel'),
+                                            ),
+                                            FilledButton(
+                                              onPressed: () => Navigator.pop(dialogContext, true),
+                                              child: const Text('Delete'),
+                                            ),
+                                          ],
+                                        );
+                                      },
+                                    );
+
+                                    if (shouldDelete != true || !context.mounted) {
+                                      return;
+                                    }
+
+                                    await provider.delete(item.id);
+                                    if (!context.mounted) {
+                                      return;
+                                    }
+
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      const SnackBar(content: Text('History item deleted')),
+                                    );
+                                  },
+                                ),
                               ),
                             );
                           },
@@ -150,12 +192,14 @@ class _HistoryListScreenState extends State<HistoryListScreen> {
 }
 
 class _HistoryTile extends StatelessWidget {
-  const _HistoryTile({required this.item});
+  const _HistoryTile({required this.item, required this.onLongPress});
 
   final HistoryItem item;
+  final VoidCallback onLongPress;
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final confidence = (item.confidence * 100).toStringAsFixed(0);
     final progress = item.confidence.clamp(0, 1).toDouble();
 
@@ -166,18 +210,21 @@ class _HistoryTile extends StatelessWidget {
         AppRoutes.historyDetail,
         arguments: item,
       ),
+      onLongPress: onLongPress,
       child: Ink(
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(24),
-          border: Border.all(color: AppColors.cardBorder),
-          gradient: const LinearGradient(
-            colors: [Color(0xFFFFFFFF), Color(0xFFF8FCFF)],
+          border: Border.all(color: Theme.of(context).dividerColor),
+          gradient: LinearGradient(
+            colors: isDark
+                ? const [Color(0xFF1A2737), Color(0xFF172334)]
+                : const [Color(0xFFFFFFFF), Color(0xFFF8FCFF)],
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
           ),
-          boxShadow: const [
+          boxShadow: [
             BoxShadow(
-              color: Color(0x112C3E50),
+              color: isDark ? Colors.black.withValues(alpha: 0.25) : const Color(0x112C3E50),
               blurRadius: 14,
               offset: Offset(0, 7),
             ),

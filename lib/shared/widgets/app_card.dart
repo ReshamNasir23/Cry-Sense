@@ -11,7 +11,7 @@ class AppCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: Colors.white,
+      color: Theme.of(context).cardColor,
       borderRadius: BorderRadius.circular(AppDimensions.cardRadius),
       child: InkWell(
         borderRadius: BorderRadius.circular(AppDimensions.cardRadius),

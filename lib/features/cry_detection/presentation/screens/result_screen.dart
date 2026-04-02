@@ -87,11 +87,14 @@ class ResultScreen extends StatelessWidget {
           AppButton(
             text: 'Save result',
             onPressed: () async {
-              await provider.saveCurrentPrediction();
+              final saved = await provider.saveCurrentPrediction();
               if (!context.mounted) {
                 return;
               }
-              ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Saved to history')));
+              final message = saved
+                  ? 'Saved to history'
+                  : (provider.error ?? 'Could not save result. Please try again.');
+              ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
             },
           ),
           const SizedBox(height: 10),

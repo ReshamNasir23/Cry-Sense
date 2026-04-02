@@ -16,27 +16,63 @@ class _ParentingTipsListScreenState extends State<ParentingTipsListScreen> {
   static const List<ParentingTip> _faqItems = <ParentingTip>[
     ParentingTip(
       id: 'faq_1',
-      title: 'How often should I feed my baby?',
+      title: 'Why is my baby crying even after feeding?',
       content:
-          'Newborns often feed every 2-3 hours. Follow hunger cues like rooting or hand sucking rather than strict timing only.',
+          'Your baby may still need burping, sleep, diaper change, temperature adjustment, or comfort through holding.',
     ),
     ParentingTip(
       id: 'faq_2',
+      title: 'How much crying is normal each day?',
+      content:
+          'Many babies cry 1-3 hours daily, with a peak around 6-8 weeks, then gradually improve over time.',
+    ),
+    ParentingTip(
+      id: 'faq_3',
       title: 'When should I worry about crying?',
       content:
           'Seek medical advice if crying is persistent, unusually high-pitched, with fever, vomiting, poor feeding, or breathing difficulty.',
     ),
     ParentingTip(
-      id: 'faq_3',
-      title: 'Can over-stimulation cause crying?',
+      id: 'faq_4',
+      title: 'Will colic go away on its own?',
       content:
-          'Yes. Bright lights, loud sounds, and too much activity can overwhelm babies. Use a calm, dim environment to soothe.',
+          'In many infants, colic improves by 3-4 months. If symptoms are severe, discuss with your pediatrician.',
     ),
     ParentingTip(
-      id: 'faq_4',
-      title: 'How can I calm baby at night quickly?',
+      id: 'faq_5',
+      title: 'Is it okay to let my baby cry for a while?',
       content:
-          'Keep interactions low-light and quiet, use swaddling if age-appropriate, rhythmic patting, and a consistent bedtime routine.',
+          'A short pause is okay while you prepare, but prolonged unattended crying is not recommended for young infants.',
+    ),
+    ParentingTip(
+      id: 'faq_6',
+      title: 'Does white noise help?',
+      content:
+          'For many babies, yes. Keep it low volume and place the source at a safe distance from the crib.',
+    ),
+    ParentingTip(
+      id: 'faq_7',
+      title: 'How can I tell hunger cry from sleep cry?',
+      content:
+          'Hunger cries often include rooting and sucking cues, while sleep cries are linked to yawning and eye rubbing.',
+    ),
+    ParentingTip(
+      id: 'faq_8',
+      title: 'Should I wake my baby for feeds?',
+      content:
+          'Some newborns need scheduled feeds early on. Follow your pediatrician guidance based on age and weight gain.',
+    ),
+    ParentingTip(
+      id: 'faq_9',
+      title: 'Can reflux cause frequent crying?',
+      content:
+          'Yes. Reflux may cause discomfort during or after feeds. Track symptoms and consult your pediatrician if needed.',
+    ),
+    ParentingTip(
+      id: 'faq_10',
+      title: 'What should I do if I feel overwhelmed?',
+      content:
+          'Place your baby in a safe crib, take a brief pause, breathe deeply, and ask for support if needed.',
     ),
   ];
 
@@ -53,6 +89,9 @@ class _ParentingTipsListScreenState extends State<ParentingTipsListScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return DefaultTabController(
       length: 2,
       child: Consumer<TipsProvider>(
@@ -63,9 +102,9 @@ class _ParentingTipsListScreenState extends State<ParentingTipsListScreen> {
                 padding: const EdgeInsets.fromLTRB(16, 10, 16, 8),
                 child: Container(
                   decoration: BoxDecoration(
-                    color: Colors.white,
+                    color: scheme.surface,
                     borderRadius: BorderRadius.circular(22),
-                    border: Border.all(color: AppColors.cardBorder),
+                    border: Border.all(color: Theme.of(context).dividerColor),
                     boxShadow: const [
                       BoxShadow(
                         color: Color(0x0F2C3E50),
@@ -79,14 +118,16 @@ class _ParentingTipsListScreenState extends State<ParentingTipsListScreen> {
                     indicatorSize: TabBarIndicatorSize.tab,
                     indicator: BoxDecoration(
                       borderRadius: BorderRadius.circular(18),
-                      gradient: const LinearGradient(
-                        colors: [AppColors.primary, AppColors.secondary],
+                      gradient: LinearGradient(
+                        colors: isDark
+                            ? const [Color(0xFF2A2E43), Color(0xFF223247)]
+                            : const [AppColors.primary, AppColors.secondary],
                         begin: Alignment.topLeft,
                         end: Alignment.bottomRight,
                       ),
                     ),
-                    labelColor: AppColors.textPrimary,
-                    unselectedLabelColor: AppColors.textSecondary,
+                    labelColor: scheme.onSurface,
+                    unselectedLabelColor: Theme.of(context).textTheme.bodySmall?.color,
                     labelStyle: const TextStyle(fontWeight: FontWeight.w700),
                     tabs: const [
                       Tab(text: 'Tips'),
@@ -124,6 +165,8 @@ class _TipsList extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     if (items.isEmpty) {
       return const Center(child: Text('No items available yet.'));
     }
@@ -157,12 +200,14 @@ class _TipsList extends StatelessWidget {
               child: Ink(
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(24),
-                  gradient: const LinearGradient(
-                    colors: [Color(0xFFFFFFFF), Color(0xFFF7FBFF)],
+                  gradient: LinearGradient(
+                    colors: isDark
+                        ? const [Color(0xFF1A2737), Color(0xFF182536)]
+                        : const [Color(0xFFFFFFFF), Color(0xFFF7FBFF)],
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
                   ),
-                  border: Border.all(color: AppColors.cardBorder),
+                  border: Border.all(color: Theme.of(context).dividerColor),
                   boxShadow: const [
                     BoxShadow(
                       color: Color(0x0D2C3E50),

@@ -63,6 +63,8 @@ class _ModernHomeScreenState extends State<ModernHomeScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return Consumer<CryDetectionProvider>(
       builder: (context, provider, child) {
         return CustomScrollView(
@@ -143,9 +145,11 @@ class _ModernHomeScreenState extends State<ModernHomeScreen> {
                               width: 218,
                               decoration: BoxDecoration(
                                 borderRadius: BorderRadius.circular(24),
-                                border: Border.all(color: AppColors.cardBorder),
-                                gradient: const LinearGradient(
-                                  colors: [Color(0xFFFFFFFF), Color(0xFFF5FAFF)],
+                                border: Border.all(color: Theme.of(context).dividerColor),
+                                gradient: LinearGradient(
+                                  colors: isDark
+                                      ? const [Color(0xFF1A2737), Color(0xFF172334)]
+                                      : const [Color(0xFFFFFFFF), Color(0xFFF5FAFF)],
                                   begin: Alignment.topLeft,
                                   end: Alignment.bottomRight,
                                 ),
@@ -190,8 +194,10 @@ class _ModernHomeScreenState extends State<ModernHomeScreen> {
                 child: Container(
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(26),
-                    gradient: const LinearGradient(
-                      colors: [Color(0xFFFFD6E5), Color(0xFFFFE2C6)],
+                    gradient: LinearGradient(
+                      colors: isDark
+                          ? const [Color(0xFF2A2E43), Color(0xFF403242)]
+                          : const [Color(0xFFFFD6E5), Color(0xFFFFE2C6)],
                       begin: Alignment.topLeft,
                       end: Alignment.bottomRight,
                     ),
@@ -199,13 +205,13 @@ class _ModernHomeScreenState extends State<ModernHomeScreen> {
                   padding: const EdgeInsets.all(18),
                   child: Row(
                     children: [
-                      const Icon(Icons.tips_and_updates_rounded, color: AppColors.textPrimary),
+                      Icon(Icons.tips_and_updates_rounded, color: Theme.of(context).colorScheme.onSurface),
                       const SizedBox(width: 12),
                       Expanded(
                         child: Text(
                           'Quick Tip: hold your baby upright for 5-10 minutes after feeding to reduce discomfort cries.',
                           style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                                color: AppColors.textPrimary,
+                              color: Theme.of(context).colorScheme.onSurface,
                                 fontWeight: FontWeight.w600,
                               ),
                         ),
@@ -229,23 +235,27 @@ class _TopGreeting extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: [Color(0xFFFFFFFF), Color(0xFFF2F8FF)],
+        gradient: LinearGradient(
+          colors: isDark
+              ? const [Color(0xFF1A2737), Color(0xFF172334)]
+              : const [Color(0xFFFFFFFF), Color(0xFFF2F8FF)],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
         borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: AppColors.cardBorder),
+        border: Border.all(color: Theme.of(context).dividerColor),
       ),
       child: Row(
         children: [
           const CircleAvatar(
             radius: 23,
             backgroundColor: AppColors.secondary,
-            child: Icon(Icons.child_care_rounded, color: AppColors.textPrimary),
+            child: Icon(Icons.child_care_rounded),
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -289,15 +299,19 @@ class _ListeningCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return Container(
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(28),
-        gradient: const LinearGradient(
-          colors: [Color(0xFFFFFFFF), Color(0xFFF7FBFF)],
+        gradient: LinearGradient(
+          colors: isDark
+              ? const [Color(0xFF1A2737), Color(0xFF172334)]
+              : const [Color(0xFFFFFFFF), Color(0xFFF7FBFF)],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
-        border: Border.all(color: AppColors.cardBorder),
+        border: Border.all(color: Theme.of(context).dividerColor),
         boxShadow: const [
           BoxShadow(color: Color(0x142C3E50), blurRadius: 18, offset: Offset(0, 9)),
         ],
@@ -346,14 +360,14 @@ class _NeedChip extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: Theme.of(context).colorScheme.surface,
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: AppColors.cardBorder),
+        border: Border.all(color: Theme.of(context).dividerColor),
       ),
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       child: Row(
         children: [
-          Icon(icon, size: 18, color: AppColors.textPrimary),
+          Icon(icon, size: 18, color: Theme.of(context).colorScheme.onSurface),
           const SizedBox(width: 8),
           Expanded(
             child: Text(
@@ -376,9 +390,9 @@ class _EmptyRecentCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: Theme.of(context).colorScheme.surface,
         borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: AppColors.cardBorder),
+        border: Border.all(color: Theme.of(context).dividerColor),
       ),
       padding: const EdgeInsets.all(16),
       child: Column(
@@ -421,9 +435,9 @@ class _ListeningHub extends StatelessWidget {
             height: 130,
             width: double.infinity,
             decoration: BoxDecoration(
-              color: AppColors.scaffoldBackground,
+              color: Theme.of(context).colorScheme.surfaceContainerHighest,
               borderRadius: BorderRadius.circular(22),
-              border: Border.all(color: AppColors.cardBorder),
+              border: Border.all(color: Theme.of(context).dividerColor),
             ),
             padding: const EdgeInsets.symmetric(horizontal: 12),
             child: LiveWaveform(samples: waveform),

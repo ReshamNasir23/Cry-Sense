@@ -50,13 +50,18 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final scheme = Theme.of(context).colorScheme;
+
     return Scaffold(
       body: Stack(
         children: [
           Container(
-            decoration: const BoxDecoration(
+            decoration: BoxDecoration(
               gradient: LinearGradient(
-                colors: [AppColors.primary, AppColors.lavender, AppColors.scaffoldBackground],
+                colors: isDark
+                    ? const [Color(0xFF0F1722), Color(0xFF1A2737), Color(0xFF172232)]
+                    : const [AppColors.primary, AppColors.lavender, AppColors.scaffoldBackground],
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
               ),
@@ -65,12 +70,12 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
           Positioned(
             top: -120,
             left: -90,
-            child: _blob(260, const Color(0x44FFFFFF)),
+            child: _blob(260, isDark ? const Color(0x227BA8D3) : const Color(0x44FFFFFF)),
           ),
           Positioned(
             bottom: -90,
             right: -80,
-            child: _blob(220, const Color(0x3DFFDAB9)),
+            child: _blob(220, isDark ? const Color(0x22C38F6B) : const Color(0x3DFFDAB9)),
           ),
           Center(
             child: AnimatedBuilder(
@@ -92,7 +97,9 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
                               height: 150,
                               decoration: BoxDecoration(
                                 shape: BoxShape.circle,
-                                color: Colors.white.withValues(alpha: 0.2),
+                                color: isDark
+                                    ? Colors.white.withValues(alpha: 0.08)
+                                    : Colors.white.withValues(alpha: 0.2),
                               ),
                             ),
                             Transform.rotate(
@@ -102,7 +109,12 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
                                 height: 130,
                                 decoration: BoxDecoration(
                                   shape: BoxShape.circle,
-                                  border: Border.all(color: Colors.white.withValues(alpha: 0.5), width: 2),
+                                  border: Border.all(
+                                    color: isDark
+                                        ? Colors.white.withValues(alpha: 0.24)
+                                        : Colors.white.withValues(alpha: 0.5),
+                                    width: 2,
+                                  ),
                                 ),
                                 child: Align(
                                   alignment: Alignment.topCenter,
@@ -110,9 +122,9 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
                                     width: 12,
                                     height: 12,
                                     margin: const EdgeInsets.only(top: 2),
-                                    decoration: const BoxDecoration(
+                                    decoration: BoxDecoration(
                                       shape: BoxShape.circle,
-                                      color: AppColors.textPrimary,
+                                      color: scheme.onSurface,
                                     ),
                                   ),
                                 ),
@@ -121,11 +133,11 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
                             Container(
                               width: 92,
                               height: 92,
-                              decoration: const BoxDecoration(
+                              decoration: BoxDecoration(
                                 shape: BoxShape.circle,
-                                color: Colors.white,
+                                color: isDark ? const Color(0xFF1F2E43) : Colors.white,
                               ),
-                              child: const Icon(Icons.child_care_rounded, size: 44, color: AppColors.textPrimary),
+                              child: Icon(Icons.child_care_rounded, size: 44, color: scheme.onSurface),
                             ),
                           ],
                         ),
@@ -148,7 +160,7 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
                             Text(
                               'Decoding your baby\'s needs with calm AI care',
                               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                                    color: AppColors.textPrimary.withValues(alpha: 0.8),
+                                    color: scheme.onSurface.withValues(alpha: 0.8),
                                   ),
                             ),
                           ],

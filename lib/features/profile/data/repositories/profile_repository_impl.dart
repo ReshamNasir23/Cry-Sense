@@ -26,6 +26,9 @@ class ProfileRepositoryImpl implements ProfileRepository {
   Future<bool> getNotificationsEnabled() => _localDataSource.notificationsEnabled();
 
   @override
+  Future<bool> getDarkModeEnabled() => _localDataSource.darkModeEnabled();
+
+  @override
   Future<ParentProfile> getParentProfile() async {
     final data = await _localDataSource.getProfileData();
     if (data == null) {
@@ -65,5 +68,10 @@ class ProfileRepositoryImpl implements ProfileRepository {
   @override
   Future<void> setNotificationsEnabled(bool enabled) {
     return _localDataSource.setNotificationsEnabled(enabled);
+  }
+
+  @override
+  Future<void> setDarkModeEnabled(bool enabled) {
+    return _localDataSource.setDarkModeEnabled(enabled);
   }
 }

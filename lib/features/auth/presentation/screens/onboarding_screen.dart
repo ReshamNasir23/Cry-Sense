@@ -9,6 +9,9 @@ class OnboardingScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return Scaffold(
       body: SafeArea(
         child: CustomScrollView(
@@ -26,8 +29,10 @@ class OnboardingScreen extends StatelessWidget {
                     padding: const EdgeInsets.all(18),
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(30),
-                      gradient: const LinearGradient(
-                        colors: [AppColors.primary, AppColors.secondary],
+                      gradient: LinearGradient(
+                        colors: isDark
+                            ? const [Color(0xFF223247), Color(0xFF3D3343)]
+                            : const [AppColors.primary, AppColors.secondary],
                         begin: Alignment.topLeft,
                         end: Alignment.bottomRight,
                       ),
@@ -39,24 +44,30 @@ class OnboardingScreen extends StatelessWidget {
                           width: 58,
                           height: 58,
                           decoration: BoxDecoration(
-                            color: Colors.white.withValues(alpha: 0.46),
+                            color: isDark
+                                ? Colors.white.withValues(alpha: 0.18)
+                                : Colors.white.withValues(alpha: 0.46),
                             borderRadius: BorderRadius.circular(18),
                           ),
-                          child: const Icon(Icons.multitrack_audio_rounded, size: 30, color: AppColors.textPrimary),
+                          child: Icon(
+                            Icons.multitrack_audio_rounded,
+                            size: 30,
+                            color: Theme.of(context).colorScheme.onSurface,
+                          ),
                         ),
                         const SizedBox(height: 16),
                         Text(
                           'AI-based cry recognition',
                           style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                                 fontWeight: FontWeight.w700,
-                                color: AppColors.textPrimary,
+                                color: scheme.onSurface,
                               ),
                         ),
                         const SizedBox(height: 8),
                         Text(
                           'Record your baby\'s cry, get instant need prediction, and receive caring guidance.',
                           style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                                color: AppColors.textPrimary.withValues(alpha: 0.82),
+                                color: scheme.onSurface.withValues(alpha: 0.82),
                               ),
                         ),
                       ],
@@ -126,9 +137,9 @@ class _FeatureTile extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(AppSpacing.md),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: Theme.of(context).colorScheme.surface,
         borderRadius: BorderRadius.circular(22),
-        border: Border.all(color: AppColors.cardBorder),
+        border: Border.all(color: Theme.of(context).dividerColor),
       ),
       child: Row(
         children: [
@@ -139,7 +150,7 @@ class _FeatureTile extends StatelessWidget {
               color: AppColors.primary.withValues(alpha: 0.2),
               borderRadius: BorderRadius.circular(12),
             ),
-            child: Icon(icon, color: AppColors.textPrimary),
+            child: Icon(icon, color: Theme.of(context).colorScheme.onSurface),
           ),
           const SizedBox(width: 12),
           Expanded(

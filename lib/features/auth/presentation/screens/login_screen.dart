@@ -52,6 +52,9 @@ class _LoginScreenState extends State<LoginScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return Scaffold(
       body: SafeArea(
         child: Form(
@@ -70,8 +73,10 @@ class _LoginScreenState extends State<LoginScreen> {
                   padding: const EdgeInsets.all(18),
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(28),
-                    gradient: const LinearGradient(
-                      colors: [AppColors.primary, AppColors.lavender],
+                    gradient: LinearGradient(
+                      colors: isDark
+                          ? const [Color(0xFF223247), Color(0xFF2A2E43)]
+                          : const [AppColors.primary, AppColors.lavender],
                       begin: Alignment.topLeft,
                       end: Alignment.bottomRight,
                     ),
@@ -79,10 +84,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      IconButton(
-                        onPressed: () => Navigator.pop(context),
-                        icon: const Icon(Icons.arrow_back_rounded),
-                      ),
+                    
                       const SizedBox(height: 4),
                       Text(
                         'Welcome back',
@@ -92,7 +94,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       Text(
                         'Sign in to continue your baby care journey.',
                         style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                              color: AppColors.textPrimary.withValues(alpha: 0.78),
+                              color: scheme.onSurface.withValues(alpha: 0.78),
                             ),
                       ),
                     ],
@@ -103,9 +105,9 @@ class _LoginScreenState extends State<LoginScreen> {
               Container(
                 padding: const EdgeInsets.all(18),
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: scheme.surface,
                   borderRadius: BorderRadius.circular(24),
-                  border: Border.all(color: AppColors.cardBorder),
+                  border: Border.all(color: Theme.of(context).dividerColor),
                 ),
                 child: Column(
                   children: [

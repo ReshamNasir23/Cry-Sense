@@ -17,8 +17,16 @@ class CryDetectionRepositoryImpl implements CryDetectionRepository {
   }
 
   @override
-  Future<CryPrediction> predictCry(String audioPath) {
-    return _aiDataSource.predictFromAudio(audioPath);
+  Future<CryPrediction> predictCry(
+    String audioPath, {
+    int? ageMonths,
+    double? weightKg,
+  }) {
+    return _aiDataSource.predictFromAudio(
+      audioPath,
+      ageMonths: ageMonths,
+      weightKg: weightKg,
+    );
   }
 
   @override

@@ -7,22 +7,33 @@ class SoftPlayBackground extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return Stack(
       children: [
-        const Positioned(
+        Positioned(
           top: -120,
           right: -80,
-          child: _BackgroundBlob(size: 280, color: Color(0x3DA7C7E7)),
+          child: _BackgroundBlob(
+            size: 280,
+            color: isDark ? const Color(0x264F88B6) : const Color(0x3DA7C7E7),
+          ),
         ),
-        const Positioned(
+        Positioned(
           top: 140,
           left: -100,
-          child: _BackgroundBlob(size: 220, color: Color(0x33FFDAB9)),
+          child: _BackgroundBlob(
+            size: 220,
+            color: isDark ? const Color(0x1EC38F6B) : const Color(0x33FFDAB9),
+          ),
         ),
-        const Positioned(
+        Positioned(
           bottom: 90,
           right: -70,
-          child: _BackgroundBlob(size: 180, color: Color(0x30E7DCFF)),
+          child: _BackgroundBlob(
+            size: 180,
+            color: isDark ? const Color(0x1E6D7FB5) : const Color(0x30E7DCFF),
+          ),
         ),
         child,
       ],

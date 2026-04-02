@@ -8,4 +8,6 @@ abstract class ProfileRepository {
   Future<void> saveBabyProfile(BabyProfile profile);
   Future<bool> getNotificationsEnabled();
   Future<void> setNotificationsEnabled(bool enabled);
+  Future<bool> getDarkModeEnabled();
+  Future<void> setDarkModeEnabled(bool enabled);
 }

@@ -7,6 +7,8 @@ abstract class ProfileLocalDataSource {
   Future<void> saveProfileData(ProfileDataModel model);
   Future<bool> notificationsEnabled();
   Future<void> setNotificationsEnabled(bool value);
+  Future<bool> darkModeEnabled();
+  Future<void> setDarkModeEnabled(bool value);
 }
 
 class ProfileLocalDataSourceImpl implements ProfileLocalDataSource {
@@ -28,15 +30,36 @@ class ProfileLocalDataSourceImpl implements ProfileLocalDataSource {
   }
 
   @override
+  Future<bool> darkModeEnabled() async {
+    return _storageService.settingsBox.get(_settingsKey)?.darkModeEnabled ?? false;
+  }
+
+  @override
   Future<void> saveProfileData(ProfileDataModel model) async {
     await _storageService.profileBox.put(_profileKey, model);
   }
 
   @override
   Future<void> setNotificationsEnabled(bool value) async {
+    final current = _storageService.settingsBox.get(_settingsKey);
     await _storageService.settingsBox.put(
       _settingsKey,
-      SettingsModel(notificationsEnabled: value),
+      SettingsModel(
+        notificationsEnabled: value,
+        darkModeEnabled: current?.darkModeEnabled ?? false,
+      ),
+    );
+  }
+
+  @override
+  Future<void> setDarkModeEnabled(bool value) async {
+    final current = _storageService.settingsBox.get(_settingsKey);
+    await _storageService.settingsBox.put(
+      _settingsKey,
+      SettingsModel(
+        notificationsEnabled: current?.notificationsEnabled ?? true,
+        darkModeEnabled: value,
+      ),
     );
   }
 }

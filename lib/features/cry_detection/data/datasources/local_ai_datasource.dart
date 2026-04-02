@@ -7,7 +7,11 @@ import 'package:flutter/services.dart';
 import 'package:tflite_flutter/tflite_flutter.dart';
 
 abstract class LocalAiDataSource {
-  Future<CryPredictionModel> predictFromAudio(String audioPath);
+  Future<CryPredictionModel> predictFromAudio(
+    String audioPath, {
+    int? ageMonths,
+    double? weightKg,
+  });
 }
 
 class LocalAiDataSourceImpl implements LocalAiDataSource {
@@ -25,7 +29,11 @@ class LocalAiDataSourceImpl implements LocalAiDataSource {
   ];
 
   @override
-  Future<CryPredictionModel> predictFromAudio(String audioPath) async {
+  Future<CryPredictionModel> predictFromAudio(
+    String audioPath, {
+    int? ageMonths,
+    double? weightKg,
+  }) async {
     final samples = await _safeReadWavSamples(audioPath);
 
     try {
@@ -34,7 +42,12 @@ class LocalAiDataSourceImpl implements LocalAiDataSource {
       final interpreter = _interpreter;
       final labels = (_labels == null || _labels!.isEmpty) ? _defaultLabels : _labels!;
       if (interpreter == null) {
-        return _fallbackPrediction(samples, labels);
+        return _fallbackPrediction(
+          samples,
+          labels,
+          ageMonths: ageMonths,
+          weightKg: weightKg,
+        );
       }
 
       final inputTensor = interpreter.getInputTensor(0);
@@ -50,29 +63,55 @@ class LocalAiDataSourceImpl implements LocalAiDataSource {
 
       final scores = _flattenOutput(modelOutput);
       if (scores.isEmpty) {
-        return _fallbackPrediction(samples, labels);
+        return _fallbackPrediction(
+          samples,
+          labels,
+          ageMonths: ageMonths,
+          weightKg: weightKg,
+        );
       }
 
-      final normalized = _softmax(scores);
+      final softmaxScores = _softmax(scores);
       final ranked = <String, double>{};
-      for (var i = 0; i < labels.length && i < normalized.length; i++) {
-        ranked[labels[i]] = normalized[i];
+      for (var i = 0; i < labels.length && i < softmaxScores.length; i++) {
+        ranked[labels[i]] = softmaxScores[i];
       }
 
       if (ranked.isEmpty) {
-        return _fallbackPrediction(samples, labels);
+        return _fallbackPrediction(
+          samples,
+          labels,
+          ageMonths: ageMonths,
+          weightKg: weightKg,
+        );
       }
 
-      final top = ranked.entries.reduce((a, b) => a.value >= b.value ? a : b);
+      final personalized = _applyProfileAdjustments(
+        ranked,
+        ageMonths: ageMonths,
+        weightKg: weightKg,
+      );
+      final normalizedProbabilities = _normalizeProbabilities(personalized, labels);
+      final top = normalizedProbabilities.entries.reduce((a, b) => a.value >= b.value ? a : b);
+
       return CryPredictionModel(
         category: top.key,
         confidence: top.value,
-        probabilities: _normalizeProbabilities(ranked, labels),
-        suggestion: _suggestionFor(top.key),
+        probabilities: normalizedProbabilities,
+        suggestion: _personalizedSuggestionFor(
+          top.key,
+          ageMonths: ageMonths,
+          weightKg: weightKg,
+        ),
       );
     } catch (e, st) {
       debugPrint('Cry inference fallback: $e\n$st');
-      return _fallbackPrediction(samples, _labels ?? _defaultLabels);
+      return _fallbackPrediction(
+        samples,
+        _labels ?? _defaultLabels,
+        ageMonths: ageMonths,
+        weightKg: weightKg,
+      );
     }
   }
 
@@ -182,15 +221,50 @@ class LocalAiDataSourceImpl implements LocalAiDataSource {
 
   Object _buildInput(List<int> shape, List<double> samples) {
     final normalizedShape = _normalizeShape(shape, fallbackLastDim: samples.length);
+    var index = 0;
+
+    double nextValue() {
+      if (index >= samples.length) {
+        return 0;
+      }
+      return samples[index++];
+    }
 
     if (normalizedShape.length == 2 && normalizedShape[0] == 1) {
-      return <List<double>>[samples];
+      return <List<double>>[
+        List<double>.generate(normalizedShape[1], (_) => nextValue(), growable: false),
+      ];
     }
 
     if (normalizedShape.length == 3 && normalizedShape[0] == 1 && normalizedShape[2] == 1) {
       return <List<List<double>>>[
-        samples.map((s) => <double>[s]).toList(growable: false),
+        List<List<double>>.generate(
+          normalizedShape[1],
+          (_) => <double>[nextValue()],
+          growable: false,
+        ),
       ];
+    }
+
+    if (normalizedShape.length == 4) {
+      final b = normalizedShape[0];
+      final h = normalizedShape[1];
+      final w = normalizedShape[2];
+      final c = normalizedShape[3];
+
+      return List<List<List<List<double>>>>.generate(
+        b,
+        (_) => List<List<List<double>>>.generate(
+          h,
+          (_) => List<List<double>>.generate(
+            w,
+            (_) => List<double>.generate(c, (_) => nextValue(), growable: false),
+            growable: false,
+          ),
+          growable: false,
+        ),
+        growable: false,
+      );
     }
 
     return <List<double>>[samples];
@@ -206,7 +280,36 @@ class LocalAiDataSourceImpl implements LocalAiDataSource {
     if (normalizedShape.length == 2) {
       return List<List<double>>.generate(
         normalizedShape[0],
-        (_) => List<double>.filled(normalizedShape[1], 0),
+        (_) => List<double>.filled(normalizedShape[1], 0, growable: false),
+        growable: false,
+      );
+    }
+
+    if (normalizedShape.length == 3) {
+      return List<List<List<double>>>.generate(
+        normalizedShape[0],
+        (_) => List<List<double>>.generate(
+          normalizedShape[1],
+          (_) => List<double>.filled(normalizedShape[2], 0, growable: false),
+          growable: false,
+        ),
+        growable: false,
+      );
+    }
+
+    if (normalizedShape.length == 4) {
+      return List<List<List<List<double>>>>.generate(
+        normalizedShape[0],
+        (_) => List<List<List<double>>>.generate(
+          normalizedShape[1],
+          (_) => List<List<double>>.generate(
+            normalizedShape[2],
+            (_) => List<double>.filled(normalizedShape[3], 0, growable: false),
+            growable: false,
+          ),
+          growable: false,
+        ),
+        growable: false,
       );
     }
 
@@ -272,20 +375,81 @@ class LocalAiDataSourceImpl implements LocalAiDataSource {
     return exps.map((v) => v / sum).toList(growable: false);
   }
 
-  CryPredictionModel _fallbackPrediction(List<double> samples, List<String> labels) {
+  CryPredictionModel _fallbackPrediction(
+    List<double> samples,
+    List<String> labels, {
+    int? ageMonths,
+    double? weightKg,
+  }) {
     final normalizedLabels = labels.isEmpty ? _defaultLabels : labels;
     final weights = _computeFallbackWeights(samples, normalizedLabels);
-    final ranked = <String, double>{
+    final baseRanked = <String, double>{
       for (var i = 0; i < normalizedLabels.length; i++) normalizedLabels[i]: weights[i],
     };
-    final top = ranked.entries.reduce((a, b) => a.value >= b.value ? a : b);
+    final ranked = _applyProfileAdjustments(
+      baseRanked,
+      ageMonths: ageMonths,
+      weightKg: weightKg,
+    );
+    final normalized = _normalizeProbabilities(ranked, normalizedLabels);
+    final top = normalized.entries.reduce((a, b) => a.value >= b.value ? a : b);
 
     return CryPredictionModel(
       category: top.key,
       confidence: top.value,
-      probabilities: ranked,
-      suggestion: _suggestionFor(top.key),
+      probabilities: normalized,
+      suggestion: _personalizedSuggestionFor(
+        top.key,
+        ageMonths: ageMonths,
+        weightKg: weightKg,
+      ),
     );
+  }
+
+  Map<String, double> _applyProfileAdjustments(
+    Map<String, double> probabilities, {
+    int? ageMonths,
+    double? weightKg,
+  }) {
+    if (probabilities.isEmpty) {
+      return probabilities;
+    }
+
+    final adjusted = <String, double>{for (final e in probabilities.entries) e.key: e.value};
+    final months = ageMonths ?? 6;
+
+    void boost(String label, double amount) {
+      if (!adjusted.containsKey(label)) {
+        return;
+      }
+      adjusted[label] = (adjusted[label]! + amount).clamp(0.0001, 1.0);
+    }
+
+    if (months <= 3) {
+      boost('hungry', 0.08);
+      boost('burping', 0.07);
+      boost('belly pain', 0.05);
+      boost('discomfort', 0.03);
+    } else if (months <= 8) {
+      boost('tired', 0.06);
+      boost('discomfort', 0.05);
+      boost('scared', 0.03);
+    } else {
+      boost('lonely', 0.07);
+      boost('scared', 0.05);
+      boost('tired', 0.04);
+    }
+
+    if (weightKg != null && weightKg > 0) {
+      if (weightKg < 4.0) {
+        boost('hungry', 0.04);
+      } else if (weightKg > 10.0) {
+        boost('discomfort', 0.03);
+      }
+    }
+
+    final labels = adjusted.keys.toList(growable: false);
+    return _normalizeProbabilities(adjusted, labels);
   }
 
   List<double> _computeFallbackWeights(List<double> samples, List<String> labels) {
@@ -390,5 +554,29 @@ class LocalAiDataSourceImpl implements LocalAiDataSource {
       default:
         return 'Stay calm, check basic needs, and monitor symptoms closely.';
     }
+  }
+
+  String _personalizedSuggestionFor(
+    String category, {
+    int? ageMonths,
+    double? weightKg,
+  }) {
+    final base = _suggestionFor(category);
+    final months = ageMonths ?? 6;
+
+    String ageHint;
+    if (months <= 3) {
+      ageHint = ' For newborn stages, use shorter soothe-feed-burp cycles and re-check cues often.';
+    } else if (months <= 8) {
+      ageHint = ' At this age, keep wake windows and nap timing consistent to reduce overtired crying.';
+    } else {
+      ageHint = ' For older infants, try brief calming interaction before sleep and watch for separation cues.';
+    }
+
+    if (weightKg != null && weightKg > 0 && weightKg < 4.0) {
+      ageHint += ' Since baby weight is on the lighter side, monitor feeding response closely and consult your pediatrician for concerns.';
+    }
+
+    return '$base$ageHint';
   }
 }

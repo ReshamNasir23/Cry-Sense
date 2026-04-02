@@ -6,7 +6,15 @@ class PredictCryUseCase {
 
   final CryDetectionRepository _repository;
 
-  Future<CryPrediction> call(String audioPath) {
-    return _repository.predictCry(audioPath);
+  Future<CryPrediction> call({
+    required String audioPath,
+    int? ageMonths,
+    double? weightKg,
+  }) {
+    return _repository.predictCry(
+      audioPath,
+      ageMonths: ageMonths,
+      weightKg: weightKg,
+    );
   }
 }

@@ -55,6 +55,9 @@ class _SignupScreenState extends State<SignupScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return Scaffold(
       body: SafeArea(
         child: Form(
@@ -71,8 +74,10 @@ class _SignupScreenState extends State<SignupScreen> {
                   padding: const EdgeInsets.all(18),
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(28),
-                    gradient: const LinearGradient(
-                      colors: [AppColors.secondary, AppColors.primary],
+                    gradient: LinearGradient(
+                      colors: isDark
+                          ? const [Color(0xFF3D3343), Color(0xFF223247)]
+                          : const [AppColors.secondary, AppColors.primary],
                       begin: Alignment.topLeft,
                       end: Alignment.bottomRight,
                     ),
@@ -93,7 +98,7 @@ class _SignupScreenState extends State<SignupScreen> {
                       Text(
                         'Start tracking cry insights and personalized care tips.',
                         style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                              color: AppColors.textPrimary.withValues(alpha: 0.78),
+                              color: scheme.onSurface.withValues(alpha: 0.78),
                             ),
                       ),
                     ],
@@ -104,9 +109,9 @@ class _SignupScreenState extends State<SignupScreen> {
               Container(
                 padding: const EdgeInsets.all(18),
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: scheme.surface,
                   borderRadius: BorderRadius.circular(24),
-                  border: Border.all(color: AppColors.cardBorder),
+                  border: Border.all(color: Theme.of(context).dividerColor),
                 ),
                 child: Column(
                   children: [

@@ -25,6 +25,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return Consumer<ProfileProvider>(
       builder: (context, provider, child) {
         return CustomScrollView(
@@ -35,8 +38,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 margin: const EdgeInsets.fromLTRB(16, 10, 16, 12),
                 padding: const EdgeInsets.all(18),
                 decoration: BoxDecoration(
-                  gradient: const LinearGradient(
-                    colors: [AppColors.primary, AppColors.secondary],
+                  gradient: LinearGradient(
+                    colors: isDark
+                        ? const [Color(0xFF223247), Color(0xFF3D3343)]
+                        : const [AppColors.primary, AppColors.secondary],
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
                   ),
@@ -56,15 +61,17 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       children: [
                         CircleAvatar(
                           radius: 24,
-                          backgroundColor: Colors.white.withValues(alpha: 0.45),
-                          child: const Icon(Icons.person_rounded, color: AppColors.textPrimary),
+                          backgroundColor: isDark
+                              ? Colors.white.withValues(alpha: 0.16)
+                              : Colors.white.withValues(alpha: 0.45),
+                          child: Icon(Icons.person_rounded, color: scheme.onSurface),
                         ),
                         const SizedBox(width: 12),
                         Expanded(
                           child: AnimatedDefaultTextStyle(
                             duration: const Duration(milliseconds: 260),
                             style: Theme.of(context).textTheme.titleLarge!.copyWith(
-                                  color: AppColors.textPrimary,
+                                  color: scheme.onSurface,
                                   fontWeight: FontWeight.w700,
                                 ),
                             child: Text(provider.parentProfile.name),
@@ -76,14 +83,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     Text(
                       provider.parentProfile.email,
                       style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                            color: AppColors.textPrimary.withValues(alpha: 0.8),
+                            color: scheme.onSurface.withValues(alpha: 0.8),
                           ),
                     ),
                     const SizedBox(height: 6),
                     Text(
                       'Manage parent, baby, and app comfort preferences from one place.',
                       style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                            color: AppColors.textPrimary.withValues(alpha: 0.76),
+                            color: scheme.onSurface.withValues(alpha: 0.76),
                           ),
                     ),
                   ],
@@ -163,14 +170,14 @@ class _MiniStatCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: Theme.of(context).colorScheme.surface,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: AppColors.cardBorder),
+        border: Border.all(color: Theme.of(context).dividerColor),
       ),
       padding: const EdgeInsets.all(14),
       child: Row(
         children: [
-          Icon(icon, size: 19, color: AppColors.textPrimary),
+          Icon(icon, size: 19, color: Theme.of(context).colorScheme.onSurface),
           const SizedBox(width: 8),
           Expanded(
             child: Column(
@@ -206,6 +213,8 @@ class _ProfileNavCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return TweenAnimationBuilder<double>(
       tween: Tween<double>(begin: 0.96, end: 1),
       duration: const Duration(milliseconds: 280),
@@ -217,12 +226,12 @@ class _ProfileNavCard extends StatelessWidget {
         onTap: onTap,
         child: Ink(
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: Theme.of(context).colorScheme.surface,
             borderRadius: BorderRadius.circular(24),
-            border: Border.all(color: AppColors.cardBorder),
-            boxShadow: const [
+            border: Border.all(color: Theme.of(context).dividerColor),
+            boxShadow: [
               BoxShadow(
-                color: Color(0x122C3E50),
+                color: isDark ? Colors.black.withValues(alpha: 0.25) : const Color(0x122C3E50),
                 blurRadius: 14,
                 offset: Offset(0, 8),
               ),
@@ -238,7 +247,7 @@ class _ProfileNavCard extends StatelessWidget {
                   color: AppColors.primary.withValues(alpha: 0.2),
                   borderRadius: BorderRadius.circular(13),
                 ),
-                child: Icon(icon, color: AppColors.textPrimary),
+                child: Icon(icon, color: Theme.of(context).colorScheme.onSurface),
               ),
               const SizedBox(width: 12),
               Expanded(

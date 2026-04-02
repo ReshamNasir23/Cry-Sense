@@ -6,6 +6,7 @@ import 'package:cry_sense/features/cry_detection/domain/usecases/fetch_history_u
 import 'package:cry_sense/features/cry_detection/domain/usecases/predict_cry_usecase.dart';
 import 'package:cry_sense/features/cry_detection/domain/usecases/record_cry_usecase.dart';
 import 'package:cry_sense/features/cry_detection/domain/usecases/save_history_usecase.dart';
+import 'package:cry_sense/features/profile/domain/usecases/get_baby_profile_usecase.dart';
 import 'package:flutter/foundation.dart';
 import 'package:uuid/uuid.dart';
 
@@ -15,12 +16,14 @@ class CryDetectionProvider extends ChangeNotifier {
     this._predictCryUseCase,
     this._saveHistoryUseCase,
     this._fetchHistoryUseCase,
+    this._getBabyProfileUseCase,
   );
 
   final RecordCryUseCase _recordCryUseCase;
   final PredictCryUseCase _predictCryUseCase;
   final SaveHistoryUseCase _saveHistoryUseCase;
   final FetchHistoryUseCase _fetchHistoryUseCase;
+  final GetBabyProfileUseCase _getBabyProfileUseCase;
 
   bool _isRecording = false;
   bool _isProcessing = false;
@@ -106,7 +109,12 @@ class CryDetectionProvider extends ChangeNotifier {
     notifyListeners();
 
     try {
-      _prediction = await _predictCryUseCase(_audioPath!);
+      final babyProfile = await _getBabyProfileUseCase();
+      _prediction = await _predictCryUseCase(
+        audioPath: _audioPath!,
+        ageMonths: babyProfile.ageMonths,
+        weightKg: babyProfile.weightKg,
+      );
     } catch (_) {
       _error = 'Prediction failed. Please retry.';
     } finally {
@@ -115,28 +123,63 @@ class CryDetectionProvider extends ChangeNotifier {
     }
   }
 
-  Future<void> saveCurrentPrediction() async {
+  Future<bool> saveCurrentPrediction() async {
     if (_prediction == null || _audioPath == null) {
-      return;
+      return false;
     }
+
+    final safeConfidence = _safeUnitDouble(_prediction!.confidence, fallback: 0.0);
+    final safeProbabilities = _sanitizeProbabilities(_prediction!.probabilities);
 
     final record = CryRecord(
       id: const Uuid().v4(),
       category: _prediction!.category,
-      confidence: _prediction!.confidence,
+      confidence: safeConfidence,
       date: DateTime.now(),
       audioPath: _audioPath!,
-      probabilities: _prediction!.probabilities,
+      probabilities: safeProbabilities,
     );
 
     try {
       await _saveHistoryUseCase(record);
       _recent = await _fetchHistoryUseCase();
       notifyListeners();
+      return true;
     } catch (_) {
       _error = 'Failed to save result.';
       notifyListeners();
+      return false;
     }
+  }
+
+  double _safeUnitDouble(double value, {required double fallback}) {
+    if (!value.isFinite || value.isNaN) {
+      return fallback;
+    }
+    return value.clamp(0, 1).toDouble();
+  }
+
+  Map<String, double> _sanitizeProbabilities(Map<String, double> values) {
+    if (values.isEmpty) {
+      return const <String, double>{};
+    }
+
+    final sanitized = <String, double>{};
+    for (final entry in values.entries) {
+      sanitized[entry.key] = _safeUnitDouble(entry.value, fallback: 0.0);
+    }
+
+    final sum = sanitized.values.fold<double>(0, (prev, next) => prev + next);
+    if (sum <= 0) {
+      final uniform = 1.0 / sanitized.length;
+      return {
+        for (final key in sanitized.keys) key: uniform,
+      };
+    }
+
+    return {
+      for (final entry in sanitized.entries) entry.key: entry.value / sum,
+    };
   }
 
   void resetFlow() {
