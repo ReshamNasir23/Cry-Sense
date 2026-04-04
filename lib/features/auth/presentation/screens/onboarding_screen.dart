@@ -90,7 +90,7 @@ class OnboardingScreen extends StatelessWidget {
                   const _FeatureTile(
                     icon: Icons.psychology_alt_outlined,
                     title: 'AI translation',
-                    subtitle: 'On-device TFLite predictions across 8 key categories.',
+                    subtitle: 'On-device TFLite predictions across 4 key categories.',
                   ),
                   const SizedBox(height: 10),
                   const _FeatureTile(
@@ -102,7 +102,7 @@ class OnboardingScreen extends StatelessWidget {
                   AppButton(
                     text: 'Get Started',
                     icon: Icons.arrow_forward_rounded,
-                    onPressed: () => Navigator.pushNamed(context, AppRoutes.login),
+                    onPressed: () => Navigator.pushNamed(context, AppRoutes.babyProfileCreation),
                   ),
                   const SizedBox(height: 12),
                   Text(

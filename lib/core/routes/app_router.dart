@@ -1,9 +1,7 @@
 import 'package:cry_sense/core/routes/app_routes.dart';
-import 'package:cry_sense/features/auth/presentation/screens/login_screen.dart';
 import 'package:cry_sense/features/auth/presentation/screens/onboarding_screen.dart';
-import 'package:cry_sense/features/auth/presentation/screens/signup_screen.dart';
 import 'package:cry_sense/features/auth/presentation/screens/splash_screen.dart';
-import 'package:cry_sense/features/cry_detection/presentation/screens/home_shell_screen.dart';
+import 'package:cry_sense/features/cry_detection/presentation/screens/bottom_nav_bar_screen.dart';
 import 'package:cry_sense/features/cry_detection/presentation/screens/processing_screen.dart';
 import 'package:cry_sense/features/cry_detection/presentation/screens/recording_screen.dart';
 import 'package:cry_sense/features/cry_detection/presentation/screens/result_screen.dart';
@@ -12,7 +10,6 @@ import 'package:cry_sense/features/history/presentation/screens/history_detail_s
 import 'package:cry_sense/features/parenting_tips/domain/entities/parenting_tip.dart';
 import 'package:cry_sense/features/parenting_tips/presentation/screens/tip_detail_screen.dart';
 import 'package:cry_sense/features/profile/presentation/screens/baby_profile_screen.dart';
-import 'package:cry_sense/features/profile/presentation/screens/parent_profile_screen.dart';
 import 'package:cry_sense/features/profile/presentation/screens/settings_screen.dart';
 import 'package:flutter/material.dart';
 
@@ -25,12 +22,8 @@ class AppRouter {
         return MaterialPageRoute<void>(builder: (_) => const SplashScreen());
       case AppRoutes.onboarding:
         return MaterialPageRoute<void>(builder: (_) => const OnboardingScreen());
-      case AppRoutes.login:
-        return MaterialPageRoute<void>(builder: (_) => const LoginScreen());
-      case AppRoutes.signup:
-        return MaterialPageRoute<void>(builder: (_) => const SignupScreen());
       case AppRoutes.home:
-        return MaterialPageRoute<void>(builder: (_) => const HomeShellScreen());
+        return MaterialPageRoute<void>(builder: (_) => const BottomNavBarScreen());
       case AppRoutes.recording:
         return MaterialPageRoute<void>(builder: (_) => const RecordingScreen());
       case AppRoutes.processing:
@@ -43,10 +36,10 @@ class AppRouter {
       case AppRoutes.tipDetail:
         final tip = settings.arguments as ParentingTip;
         return MaterialPageRoute<void>(builder: (_) => TipDetailScreen(tip: tip));
-      case AppRoutes.parentProfile:
-        return MaterialPageRoute<void>(builder: (_) => const ParentProfileScreen());
       case AppRoutes.babyProfile:
-        return MaterialPageRoute<void>(builder: (_) => const BabyProfileScreen());
+        return MaterialPageRoute<void>(builder: (_) => const BabyProfileScreen(mode: BabyProfileMode.edit));
+      case AppRoutes.babyProfileCreation:
+        return MaterialPageRoute<void>(builder: (_) => const BabyProfileScreen(mode: BabyProfileMode.creation));
       case AppRoutes.settings:
         return MaterialPageRoute<void>(builder: (_) => const SettingsScreen());
       default:

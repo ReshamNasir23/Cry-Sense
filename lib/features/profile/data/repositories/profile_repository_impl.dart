@@ -19,6 +19,7 @@ class ProfileRepositoryImpl implements ProfileRepository {
       name: data.babyName,
       ageMonths: data.babyAgeMonths,
       weightKg: data.babyWeightKg,
+      imagePath: data.babyImagePath,
     );
   }
 
@@ -40,6 +41,7 @@ class ProfileRepositoryImpl implements ProfileRepository {
   @override
   Future<void> saveBabyProfile(BabyProfile profile) async {
     final parent = await getParentProfile();
+    final current = await _localDataSource.getProfileData();
     await _localDataSource.saveProfileData(
       ProfileDataModel(
         parentName: parent.name,
@@ -47,6 +49,24 @@ class ProfileRepositoryImpl implements ProfileRepository {
         babyName: profile.name,
         babyAgeMonths: profile.ageMonths,
         babyWeightKg: profile.weightKg,
+        babyImagePath: profile.imagePath,
+        onboardingCompleted: current?.onboardingCompleted ?? false,
+      ),
+    );
+  }
+
+  @override
+  Future<void> saveBabyProfileWithOnboarding(BabyProfile profile) async {
+    final parent = await getParentProfile();
+    await _localDataSource.saveProfileData(
+      ProfileDataModel(
+        parentName: parent.name,
+        parentEmail: parent.email,
+        babyName: profile.name,
+        babyAgeMonths: profile.ageMonths,
+        babyWeightKg: profile.weightKg,
+        babyImagePath: profile.imagePath,
+        onboardingCompleted: true,
       ),
     );
   }
@@ -73,5 +93,10 @@ class ProfileRepositoryImpl implements ProfileRepository {
   @override
   Future<void> setDarkModeEnabled(bool enabled) {
     return _localDataSource.setDarkModeEnabled(enabled);
+  }
+
+  @override
+  Future<bool> isOnboardingCompleted() {
+    return _localDataSource.isOnboardingCompleted();
   }
 }

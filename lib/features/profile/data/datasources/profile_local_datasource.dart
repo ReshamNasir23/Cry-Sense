@@ -9,6 +9,7 @@ abstract class ProfileLocalDataSource {
   Future<void> setNotificationsEnabled(bool value);
   Future<bool> darkModeEnabled();
   Future<void> setDarkModeEnabled(bool value);
+  Future<bool> isOnboardingCompleted();
 }
 
 class ProfileLocalDataSourceImpl implements ProfileLocalDataSource {
@@ -61,5 +62,11 @@ class ProfileLocalDataSourceImpl implements ProfileLocalDataSource {
         darkModeEnabled: value,
       ),
     );
+  }
+
+  @override
+  Future<bool> isOnboardingCompleted() async {
+    final data = await getProfileData();
+    return data?.onboardingCompleted ?? false;
   }
 }

@@ -4,14 +4,14 @@ import 'package:cry_sense/features/parenting_tips/presentation/screens/parenting
 import 'package:cry_sense/features/profile/presentation/screens/profile_screen.dart';
 import 'package:flutter/material.dart';
 
-class HomeShellScreen extends StatefulWidget {
-  const HomeShellScreen({super.key});
+class BottomNavBarScreen extends StatefulWidget {
+  const BottomNavBarScreen({super.key});
 
   @override
-  State<HomeShellScreen> createState() => _HomeShellScreenState();
+  State<BottomNavBarScreen> createState() => _BottomNavBarScreenState();
 }
 
-class _HomeShellScreenState extends State<HomeShellScreen> {
+class _BottomNavBarScreenState extends State<BottomNavBarScreen> {
   int _index = 0;
 
   static const _titles = ['Home', 'History', 'Tips', 'Profile'];

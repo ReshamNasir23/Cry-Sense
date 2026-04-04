@@ -18,14 +18,10 @@ class LocalAiDataSourceImpl implements LocalAiDataSource {
   Interpreter? _interpreter;
   List<String>? _labels;
   static const List<String> _defaultLabels = <String>[
-    'belly pain',
-    'burping',
-    'cold_hot',
     'discomfort',
-    'hungry',
-    'lonely',
-    'scared',
     'tired',
+    'hungry',
+    'belly pain',
   ];
 
   @override
@@ -74,7 +70,11 @@ class LocalAiDataSourceImpl implements LocalAiDataSource {
       final softmaxScores = _softmax(scores);
       final ranked = <String, double>{};
       for (var i = 0; i < labels.length && i < softmaxScores.length; i++) {
-        ranked[labels[i]] = softmaxScores[i];
+        final canonical = _canonicalLabel(labels[i]);
+        final current = ranked[canonical] ?? 0;
+        if (softmaxScores[i] > current) {
+          ranked[canonical] = softmaxScores[i];
+        }
       }
 
       if (ranked.isEmpty) {
@@ -123,11 +123,20 @@ class LocalAiDataSourceImpl implements LocalAiDataSource {
     _interpreter ??= await Interpreter.fromAsset('assets/models/baby_cry_model.tflite');
 
     final raw = await rootBundle.loadString('assets/models/labels.txt');
-    _labels = raw
+    final loaded = raw
         .split('\n')
-        .map((line) => line.trim())
+        .map((line) => _canonicalLabel(line))
         .where((line) => line.isNotEmpty)
         .toList(growable: false);
+    _labels = loaded.isEmpty ? _defaultLabels : loaded.toSet().toList(growable: false);
+  }
+
+  String _canonicalLabel(String raw) {
+    final normalized = raw.toLowerCase().trim().replaceAll('_', ' ');
+    if (normalized == 'hungary') {
+      return 'hungry';
+    }
+    return normalized;
   }
 
   Future<List<double>> _readWavAsFloatSamples(String audioPath) async {
@@ -427,17 +436,14 @@ class LocalAiDataSourceImpl implements LocalAiDataSource {
 
     if (months <= 3) {
       boost('hungry', 0.08);
-      boost('burping', 0.07);
       boost('belly pain', 0.05);
       boost('discomfort', 0.03);
     } else if (months <= 8) {
       boost('tired', 0.06);
       boost('discomfort', 0.05);
-      boost('scared', 0.03);
     } else {
-      boost('lonely', 0.07);
-      boost('scared', 0.05);
       boost('tired', 0.04);
+      boost('discomfort', 0.04);
     }
 
     if (weightKg != null && weightKg > 0) {
@@ -467,13 +473,9 @@ class LocalAiDataSourceImpl implements LocalAiDataSource {
     final discomfortBoost = (energy * 0.36 + variation * 0.24).clamp(0.04, 0.34).toDouble();
     final painBoost = (peak * 0.46 + variation * 0.3).clamp(0.04, 0.4).toDouble();
     final hungryBoost = (energy * 0.22).clamp(0.03, 0.24).toDouble();
-    final burpingBoost = (variation * 0.26).clamp(0.02, 0.2).toDouble();
-    final coldHotBoost = ((0.22 + variation) * 0.18).clamp(0.02, 0.2).toDouble();
-    final lonelyBoost = ((0.18 + (0.3 - variation).abs()) * 0.16).clamp(0.02, 0.18).toDouble();
-    final scaredBoost = ((peak + variation) * 0.2).clamp(0.02, 0.22).toDouble();
 
     for (var i = 0; i < labels.length; i++) {
-      final key = labels[i].toLowerCase();
+      final key = _canonicalLabel(labels[i]);
       if (key == 'tired') {
         base[i] += tiredBoost;
       } else if (key == 'discomfort') {
@@ -482,14 +484,6 @@ class LocalAiDataSourceImpl implements LocalAiDataSource {
         base[i] += painBoost;
       } else if (key == 'hungry') {
         base[i] += hungryBoost;
-      } else if (key == 'burping') {
-        base[i] += burpingBoost;
-      } else if (key == 'cold_hot') {
-        base[i] += coldHotBoost;
-      } else if (key == 'lonely') {
-        base[i] += lonelyBoost;
-      } else if (key == 'scared') {
-        base[i] += scaredBoost;
       }
     }
 
@@ -534,21 +528,13 @@ class LocalAiDataSourceImpl implements LocalAiDataSource {
   }
 
   String _suggestionFor(String category) {
-    switch (category.toLowerCase()) {
+    switch (_canonicalLabel(category)) {
       case 'hungry':
         return 'Offer feeding, then burp gently and observe for calmness.';
       case 'belly pain':
         return 'Try gentle tummy massage and bicycling legs to release gas.';
-      case 'burping':
-        return 'Hold upright and burp for several minutes after feeding.';
-      case 'cold_hot':
-        return 'Check room and clothing layers to maintain comfort.';
       case 'discomfort':
         return 'Check diaper, clothing fit, and sleeping position.';
-      case 'lonely':
-        return 'Use skin-to-skin contact and soothing voice for reassurance.';
-      case 'scared':
-        return 'Reduce noise/stimulation and provide close comforting contact.';
       case 'tired':
         return 'Dim lights and begin a predictable sleep routine.';
       default:

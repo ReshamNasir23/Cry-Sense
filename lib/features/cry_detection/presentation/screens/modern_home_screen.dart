@@ -1,5 +1,4 @@
 import 'dart:async';
-
 import 'package:cry_sense/core/constants/app_colors.dart';
 import 'package:cry_sense/core/routes/app_routes.dart';
 import 'package:cry_sense/features/cry_detection/presentation/controllers/cry_detection_provider.dart';
@@ -95,17 +94,27 @@ class _ModernHomeScreenState extends State<ModernHomeScreen> {
             SliverToBoxAdapter(
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(18, 4, 18, 10),
-                child: Text('Need Compass', style: Theme.of(context).textTheme.titleLarge),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('Need Compass', style: Theme.of(context).textTheme.titleLarge),
+                    const SizedBox(height: 4),
+                    Text(
+                      'These 4 cards are the only cry categories the AI predicts.',
+                      style: Theme.of(context).textTheme.bodySmall,
+                    ),
+                  ],
+                ),
               ),
             ),
             SliverPadding(
               padding: const EdgeInsets.fromLTRB(18, 0, 18, 14),
               sliver: SliverGrid(
                 delegate: SliverChildListDelegate.fixed(const [
-                  _NeedChip(icon: Icons.restaurant_rounded, title: 'Hungry'),
+                  _NeedChip(icon: Icons.restaurant_rounded, title: 'Hunger'),
                   _NeedChip(icon: Icons.sick_outlined, title: 'Belly Pain'),
                   _NeedChip(icon: Icons.bedtime_rounded, title: 'Tired'),
-                  _NeedChip(icon: Icons.shield_outlined, title: 'Scared'),
+                  _NeedChip(icon: Icons.child_friendly_rounded, title: 'Discomfort'),
                 ]),
                 gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                   crossAxisCount: 2,
@@ -123,7 +132,7 @@ class _ModernHomeScreenState extends State<ModernHomeScreen> {
             ),
             SliverToBoxAdapter(
               child: SizedBox(
-                height: 150,
+                height: 160,
                 child: provider.recent.isEmpty
                     ? Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 18),

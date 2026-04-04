@@ -34,8 +34,10 @@ import 'package:cry_sense/features/profile/domain/repositories/profile_repositor
 import 'package:cry_sense/features/profile/domain/usecases/get_baby_profile_usecase.dart';
 import 'package:cry_sense/features/profile/domain/usecases/get_dark_mode_usecase.dart';
 import 'package:cry_sense/features/profile/domain/usecases/get_notifications_usecase.dart';
+import 'package:cry_sense/features/profile/domain/usecases/get_onboarding_status_usecase.dart';
 import 'package:cry_sense/features/profile/domain/usecases/get_parent_profile_usecase.dart';
 import 'package:cry_sense/features/profile/domain/usecases/save_baby_profile_usecase.dart';
+import 'package:cry_sense/features/profile/domain/usecases/save_baby_profile_with_onboarding_usecase.dart';
 import 'package:cry_sense/features/profile/domain/usecases/save_parent_profile_usecase.dart';
 import 'package:cry_sense/features/profile/domain/usecases/update_dark_mode_usecase.dart';
 import 'package:cry_sense/features/profile/domain/usecases/update_notifications_usecase.dart';
@@ -124,20 +126,24 @@ Future<void> initializeDependencies() async {
     ..registerLazySingleton(() => GetBabyProfileUseCase(serviceLocator<ProfileRepository>()))
     ..registerLazySingleton(() => SaveParentProfileUseCase(serviceLocator<ProfileRepository>()))
     ..registerLazySingleton(() => SaveBabyProfileUseCase(serviceLocator<ProfileRepository>()))
+    ..registerLazySingleton(() => SaveBabyProfileWithOnboardingUseCase(serviceLocator<ProfileRepository>()))
     ..registerLazySingleton(() => UpdateNotificationsUseCase(serviceLocator<ProfileRepository>()))
     ..registerLazySingleton(() => GetNotificationsUseCase(serviceLocator<ProfileRepository>()))
     ..registerLazySingleton(() => UpdateDarkModeUseCase(serviceLocator<ProfileRepository>()))
     ..registerLazySingleton(() => GetDarkModeUseCase(serviceLocator<ProfileRepository>()))
+    ..registerLazySingleton(() => GetOnboardingStatusUseCase(serviceLocator<ProfileRepository>()))
     ..registerFactory(
       () => ProfileProvider(
         serviceLocator<GetParentProfileUseCase>(),
         serviceLocator<GetBabyProfileUseCase>(),
         serviceLocator<SaveParentProfileUseCase>(),
         serviceLocator<SaveBabyProfileUseCase>(),
+        serviceLocator<SaveBabyProfileWithOnboardingUseCase>(),
         serviceLocator<UpdateNotificationsUseCase>(),
         serviceLocator<GetNotificationsUseCase>(),
         serviceLocator<UpdateDarkModeUseCase>(),
         serviceLocator<GetDarkModeUseCase>(),
+        serviceLocator<GetOnboardingStatusUseCase>(),
       ),
     );
 }

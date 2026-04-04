@@ -6,8 +6,10 @@ abstract class ProfileRepository {
   Future<BabyProfile> getBabyProfile();
   Future<void> saveParentProfile(ParentProfile profile);
   Future<void> saveBabyProfile(BabyProfile profile);
+  Future<void> saveBabyProfileWithOnboarding(BabyProfile profile);
   Future<bool> getNotificationsEnabled();
   Future<void> setNotificationsEnabled(bool enabled);
   Future<bool> getDarkModeEnabled();
   Future<void> setDarkModeEnabled(bool enabled);
+  Future<bool> isOnboardingCompleted();
 }

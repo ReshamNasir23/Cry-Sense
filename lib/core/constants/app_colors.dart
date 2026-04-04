@@ -10,7 +10,7 @@ class AppColors {
   static const Color scaffoldBackground = Color(0xFFF9FBFF);
   static const Color textPrimary = Color(0xFF2C3E50);
   static const Color textSecondary = Color(0xFF637186);
-
+  static const Color whiteBg = Color(0xFFFFFFFF);
   static const Color lavender = Color(0xFFE7DCFF);
   static const Color babyPink = Color(0xFFFFD6E5);
   static const Color softPeach = Color(0xFFFFE5CE);

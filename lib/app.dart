@@ -2,7 +2,6 @@ import 'package:cry_sense/core/routes/app_router.dart';
 import 'package:cry_sense/core/routes/app_routes.dart';
 import 'package:cry_sense/core/services/injection_container.dart';
 import 'package:cry_sense/core/theme/app_theme.dart';
-import 'package:cry_sense/features/auth/presentation/controllers/auth_provider.dart';
 import 'package:cry_sense/features/cry_detection/presentation/controllers/cry_detection_provider.dart';
 import 'package:cry_sense/features/history/presentation/controllers/history_provider.dart';
 import 'package:cry_sense/features/parenting_tips/presentation/controllers/tips_provider.dart';
@@ -18,7 +17,6 @@ class CrySenseApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MultiProvider(
       providers: [
-        ChangeNotifierProvider<AuthProvider>(create: (_) => serviceLocator<AuthProvider>()),
         ChangeNotifierProvider<CryDetectionProvider>(
           create: (_) => serviceLocator<CryDetectionProvider>(),
         ),
@@ -31,7 +29,7 @@ class CrySenseApp extends StatelessWidget {
       child: Consumer<ProfileProvider>(
         builder: (context, profileProvider, _) {
           return MaterialApp(
-            title: 'CrySense',
+            title: 'Cry Sense',
             debugShowCheckedModeBanner: false,
             theme: AppTheme.lightTheme,
             darkTheme: AppTheme.darkTheme,
@@ -44,7 +42,6 @@ class CrySenseApp extends StatelessWidget {
                 scaffoldBackgroundColor: Colors.transparent,
                 canvasColor: Colors.transparent,
               );
-
               return Container(
                 color: baseTheme.colorScheme.surface,
                 child: SoftPlayBackground(

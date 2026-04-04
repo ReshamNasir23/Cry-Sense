@@ -15,5 +15,6 @@ class AppRoutes {
   static const String tipDetail = '/tip-detail';
   static const String parentProfile = '/parent-profile';
   static const String babyProfile = '/baby-profile';
+  static const String babyProfileCreation = '/baby-profile-creation';
   static const String settings = '/settings';
 }
