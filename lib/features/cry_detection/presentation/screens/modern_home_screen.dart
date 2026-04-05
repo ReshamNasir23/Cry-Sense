@@ -16,11 +16,14 @@ class ModernHomeScreen extends StatefulWidget {
 
 class _ModernHomeScreenState extends State<ModernHomeScreen> {
   Timer? _pulseTimer;
+  Timer? _tipsTimer;
   bool _pulse = false;
+  late String _currentTip;
 
   @override
   void initState() {
     super.initState();
+    _currentTip = QuickTipsService.getRandomTip();
     Future<void>.microtask(() {
       if (!mounted) {
         return;
@@ -35,11 +38,21 @@ class _ModernHomeScreenState extends State<ModernHomeScreen> {
         _pulse = !_pulse;
       });
     });
+    // Change quick tip every 2 minutes
+    _tipsTimer = Timer.periodic(const Duration(minutes: 2), (_) {
+      if (!mounted) {
+        return;
+      }
+      setState(() {
+        _currentTip = QuickTipsService.getRandomTip();
+      });
+    });
   }
 
   @override
   void dispose() {
     _pulseTimer?.cancel();
+    _tipsTimer?.cancel();
     super.dispose();
   }
 
@@ -219,7 +232,7 @@ class _ModernHomeScreenState extends State<ModernHomeScreen> {
                       const SizedBox(width: 12),
                       Expanded(
                         child: Text(
-                          'Quick Tip: ${QuickTipsService.getRandomTip()}',
+                          'Quick Tip: $_currentTip',
                           style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                               color: Theme.of(context).colorScheme.onSurface,
                                 fontWeight: FontWeight.w600,
@@ -264,7 +277,7 @@ class _TopGreeting extends StatelessWidget {
         children: [
           const CircleAvatar(
             radius: 23,
-            backgroundColor: AppColors.secondary,
+            backgroundColor: AppColors.primary,
             child: Icon(Icons.child_care_rounded),
           ),
           const SizedBox(width: 12),

@@ -91,17 +91,11 @@ class _SplashScreenState extends State<SplashScreen> {
 
   @override
   Widget build(BuildContext context) {
-    if (!_isInitialized) {
-      return const Scaffold(
-        backgroundColor: AppColors.whiteBg,
-        body: Center(child: CircularProgressIndicator()),
-      );
-    }
-
     return Scaffold(
       backgroundColor: AppColors.whiteBg,
       body: Center(
-        child:  RepaintBoundary(
+        child: _isInitialized
+            ? RepaintBoundary(
                 child: FittedBox(
                   fit: BoxFit.contain,
                   child: SizedBox(
@@ -110,7 +104,8 @@ class _SplashScreenState extends State<SplashScreen> {
                     child: VideoPlayer(_videoController),
                   ),
                 ),
-              ),
+              )
+            : const SizedBox.shrink(),
       ),
     );
   }

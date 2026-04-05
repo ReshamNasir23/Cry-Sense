@@ -30,6 +30,7 @@ class LocalAiDataSourceImpl implements LocalAiDataSource {
     int? ageMonths,
     double? weightKg,
   }) async {
+    debugPrint('Starting prediction from audio: $audioPath');
     final samples = await _safeReadWavSamples(audioPath);
 
     try {
@@ -38,6 +39,7 @@ class LocalAiDataSourceImpl implements LocalAiDataSource {
       final interpreter = _interpreter;
       final labels = (_labels == null || _labels!.isEmpty) ? _defaultLabels : _labels!;
       if (interpreter == null) {
+        debugPrint('Interpreter is null, using fallback prediction');
         return _fallbackPrediction(
           samples,
           labels,
@@ -58,7 +60,10 @@ class LocalAiDataSourceImpl implements LocalAiDataSource {
       interpreter.run(modelInput, modelOutput);
 
       final scores = _flattenOutput(modelOutput);
+      debugPrint('Raw model scores: $scores');
+      
       if (scores.isEmpty) {
+        debugPrint('Model output is empty, using fallback prediction');
         return _fallbackPrediction(
           samples,
           labels,
@@ -68,6 +73,8 @@ class LocalAiDataSourceImpl implements LocalAiDataSource {
       }
 
       final softmaxScores = _softmax(scores);
+      debugPrint('Softmax scores: $softmaxScores');
+      
       final ranked = <String, double>{};
       for (var i = 0; i < labels.length && i < softmaxScores.length; i++) {
         final canonical = _canonicalLabel(labels[i]);
@@ -78,6 +85,7 @@ class LocalAiDataSourceImpl implements LocalAiDataSource {
       }
 
       if (ranked.isEmpty) {
+        debugPrint('Ranked predictions are empty, using fallback prediction');
         return _fallbackPrediction(
           samples,
           labels,
@@ -94,6 +102,8 @@ class LocalAiDataSourceImpl implements LocalAiDataSource {
       final normalizedProbabilities = _normalizeProbabilities(personalized, labels);
       final top = normalizedProbabilities.entries.reduce((a, b) => a.value >= b.value ? a : b);
 
+      debugPrint('Final prediction: ${top.key} with confidence ${top.value}');
+
       return CryPredictionModel(
         category: top.key,
         confidence: top.value,
@@ -105,7 +115,7 @@ class LocalAiDataSourceImpl implements LocalAiDataSource {
         ),
       );
     } catch (e, st) {
-      debugPrint('Cry inference fallback: $e\n$st');
+      debugPrint('Cry inference error: $e\n$st');
       return _fallbackPrediction(
         samples,
         _labels ?? _defaultLabels,
@@ -171,9 +181,28 @@ class LocalAiDataSourceImpl implements LocalAiDataSource {
 
   Future<List<double>> _safeReadWavSamples(String audioPath) async {
     try {
-      return await _readWavAsFloatSamples(audioPath);
+      // Validate file exists and has content
+      final file = File(audioPath);
+      if (!file.existsSync()) {
+        debugPrint('Audio file does not exist: $audioPath');
+        return const <double>[];
+      }
+
+      final fileSize = await file.length();
+      if (fileSize < 44) {
+        debugPrint('Audio file is too small: $fileSize bytes');
+        return const <double>[];
+      }
+
+      final samples = await _readWavAsFloatSamples(audioPath);
+      if (samples.isEmpty) {
+        debugPrint('Audio samples are empty after reading');
+      } else {
+        debugPrint('Successfully read ${samples.length} audio samples');
+      }
+      return samples;
     } catch (e, st) {
-      debugPrint('WAV read fallback: $e\n$st');
+      debugPrint('WAV read error: $e\n$st');
       return const <double>[];
     }
   }

@@ -34,8 +34,22 @@ class AppRouter {
         final item = settings.arguments as HistoryItem;
         return MaterialPageRoute<void>(builder: (_) => HistoryDetailScreen(item: item));
       case AppRoutes.tipDetail:
-        final tip = settings.arguments as ParentingTip;
-        return MaterialPageRoute<void>(builder: (_) => TipDetailScreen(tip: tip));
+        final args = settings.arguments;
+        if (args is ParentingTip) {
+          // Legacy support for direct ParentingTip
+          return MaterialPageRoute<void>(
+            builder: (_) => TipDetailScreen(tip: args, isFaq: false),
+          );
+        } else {
+          // New support for _TipDetailArgs
+          final tipArgs = args as dynamic;
+          return MaterialPageRoute<void>(
+            builder: (_) => TipDetailScreen(
+              tip: tipArgs.tip,
+              isFaq: tipArgs.isFaq,
+            ),
+          );
+        }
       case AppRoutes.babyProfile:
         return MaterialPageRoute<void>(builder: (_) => const BabyProfileScreen(mode: BabyProfileMode.edit));
       case AppRoutes.babyProfileCreation:

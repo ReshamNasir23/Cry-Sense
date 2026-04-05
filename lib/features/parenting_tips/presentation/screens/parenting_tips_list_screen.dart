@@ -1,9 +1,17 @@
 import 'package:cry_sense/core/constants/app_colors.dart';
+import 'package:cry_sense/core/constants/app_images.dart';
 import 'package:cry_sense/core/routes/app_routes.dart';
 import 'package:cry_sense/features/parenting_tips/domain/entities/parenting_tip.dart';
 import 'package:cry_sense/features/parenting_tips/presentation/controllers/tips_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+
+class _TipDetailArgs {
+  final ParentingTip tip;
+  final bool isFaq;
+
+  _TipDetailArgs({required this.tip, required this.isFaq});
+}
 
 class ParentingTipsListScreen extends StatefulWidget {
   const ParentingTipsListScreen({super.key});
@@ -96,61 +104,66 @@ class _ParentingTipsListScreenState extends State<ParentingTipsListScreen> {
       length: 2,
       child: Consumer<TipsProvider>(
         builder: (context, provider, child) {
-          return Column(
-            children: [
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 10, 16, 8),
-                child: Container(
-                  decoration: BoxDecoration(
-                    color: scheme.surface,
-                    borderRadius: BorderRadius.circular(22),
-                    border: Border.all(color: Theme.of(context).dividerColor),
-                    boxShadow: const [
-                      BoxShadow(
-                        color: Color(0x0F2C3E50),
-                        blurRadius: 16,
-                        offset: Offset(0, 6),
+          return NestedScrollView(
+            headerSliverBuilder: (context, _) => [
+              SliverAppBar(
+                pinned: true,
+                floating: false,
+                snap: false,
+                backgroundColor: scheme.surface,
+                elevation: 3,
+                shadowColor: scheme.shadow.withValues(alpha: 0.2),
+                toolbarHeight: 70,
+                bottom: PreferredSize(
+                  preferredSize: const Size.fromHeight(0),
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(12, 8, 12, 12),
+                    child: TabBar(
+                      dividerColor: Colors.transparent,
+                      indicatorSize: TabBarIndicatorSize.tab,
+                      labelPadding: const EdgeInsets.symmetric(horizontal: 16),
+                      indicator: BoxDecoration(
+                        borderRadius: BorderRadius.circular(20),
+                        color: scheme.primary,
+                        boxShadow: [
+                          BoxShadow(
+                            color: scheme.primary.withValues(alpha: 0.3),
+                            blurRadius: 10,
+                            offset: const Offset(0, 4),
+                          ),
+                        ],
                       ),
-                    ],
-                  ),
-                  child: TabBar(
-                    dividerColor: Colors.transparent,
-                    indicatorSize: TabBarIndicatorSize.tab,
-                    indicator: BoxDecoration(
-                      borderRadius: BorderRadius.circular(18),
-                      gradient: LinearGradient(
-                        colors: isDark
-                            ? const [Color(0xFF2A2E43), Color(0xFF223247)]
-                            : const [AppColors.primary, AppColors.secondary],
-                        begin: Alignment.topLeft,
-                        end: Alignment.bottomRight,
+                      labelColor: Colors.white,
+                      unselectedLabelColor: scheme.onSurface.withValues(alpha: 0.6),
+                      labelStyle: const TextStyle(
+                        fontWeight: FontWeight.w700,
+                        fontSize: 16,
                       ),
+                      unselectedLabelStyle: const TextStyle(
+                        fontWeight: FontWeight.w600,
+                        fontSize: 15,
+                      ),
+                      tabs: const [
+                        Tab(text: 'Tips'),
+                        Tab(text: 'FAQs'),
+                      ],
                     ),
-                    labelColor: scheme.onSurface,
-                    unselectedLabelColor: Theme.of(context).textTheme.bodySmall?.color,
-                    labelStyle: const TextStyle(fontWeight: FontWeight.w700),
-                    tabs: const [
-                      Tab(text: 'Tips'),
-                      Tab(text: 'FAQs'),
-                    ],
                   ),
-                ),
-              ),
-              Expanded(
-                child: TabBarView(
-                  physics: const BouncingScrollPhysics(),
-                  children: [
-                    AnimatedSwitcher(
-                      duration: const Duration(milliseconds: 350),
-                      child: provider.isLoading
-                          ? const Center(child: CircularProgressIndicator())
-                          : _TipsList(items: provider.tips),
-                    ),
-                    const _TipsList(items: _faqItems),
-                  ],
                 ),
               ),
             ],
+            body: TabBarView(
+              physics: const BouncingScrollPhysics(),
+              children: [
+                AnimatedSwitcher(
+                  duration: const Duration(milliseconds: 350),
+                  child: provider.isLoading
+                      ? const Center(child: CircularProgressIndicator())
+                      : _TipsList(items: provider.tips, isFaq: false),
+                ),
+                _TipsList(items: _faqItems, isFaq: true),
+              ],
+            ),
           );
         },
       ),
@@ -159,20 +172,22 @@ class _ParentingTipsListScreenState extends State<ParentingTipsListScreen> {
 }
 
 class _TipsList extends StatelessWidget {
-  const _TipsList({required this.items});
+  const _TipsList({required this.items, required this.isFaq});
 
   final List<ParentingTip> items;
+  final bool isFaq;
 
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final tipImage = isFaq ? AppImages.faqImage : AppImages.tipsImage;
 
     if (items.isEmpty) {
       return const Center(child: Text('No items available yet.'));
     }
 
     return ListView.builder(
-      key: ValueKey<String>('tips_${items.length}'),
+      key: ValueKey<String>('tips_${items.length}_$isFaq'),
       padding: const EdgeInsets.fromLTRB(16, 10, 16, 20),
       itemCount: items.length,
       itemBuilder: (context, index) {
@@ -195,7 +210,7 @@ class _TipsList extends StatelessWidget {
               onTap: () => Navigator.pushNamed(
                 context,
                 AppRoutes.tipDetail,
-                arguments: tip,
+                arguments: _TipDetailArgs(tip: tip, isFaq: isFaq),
               ),
               child: Ink(
                 decoration: BoxDecoration(
@@ -224,35 +239,46 @@ class _TipsList extends StatelessWidget {
                       Row(
                         children: [
                           Hero(
-                            tag: 'tip_icon_${tip.id}',
-                            child: Container(
-                              width: 38,
-                              height: 38,
-                              decoration: BoxDecoration(
-                                color: AppColors.primary.withValues(alpha: 0.2),
-                                borderRadius: BorderRadius.circular(12),
+                            tag: 'tip_image_${tip.id}',
+                            child: ClipRRect(
+                              borderRadius: BorderRadius.circular(12),
+                              child: SizedBox(
+                                width: 48,
+                                height: 48,
+                                child: Image.asset(
+                                  tipImage,
+                                  fit: BoxFit.cover,
+                                ),
                               ),
-                              child: const Icon(Icons.auto_awesome_rounded, size: 20),
                             ),
                           ),
-                          const SizedBox(width: 10),
+                          const SizedBox(width: 12),
                           Expanded(
-                            child: Text(
-                              tip.title,
-                              style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                                    fontWeight: FontWeight.w700,
-                                  ),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  tip.title,
+                                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                                        fontWeight: FontWeight.w700,
+                                      ),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                                const SizedBox(height: 4),
+                                Text(
+                                  tip.content,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                                        color: AppColors.textSecondary,
+                                      ),
+                                ),
+                              ],
                             ),
                           ),
                           const Icon(Icons.arrow_forward_ios_rounded, size: 16),
                         ],
-                      ),
-                      const SizedBox(height: 10),
-                      Text(
-                        tip.content,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: Theme.of(context).textTheme.bodyMedium,
                       ),
                     ],
                   ),
