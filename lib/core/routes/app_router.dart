@@ -1,5 +1,5 @@
 import 'package:cry_sense/core/routes/app_routes.dart';
-import 'package:cry_sense/features/auth/presentation/screens/onboarding_screen.dart';
+import 'package:cry_sense/features/auth/presentation/screens/onboarding_pageview_screen.dart';
 import 'package:cry_sense/features/auth/presentation/screens/splash_screen.dart';
 import 'package:cry_sense/features/cry_detection/presentation/screens/bottom_nav_bar_screen.dart';
 import 'package:cry_sense/features/cry_detection/presentation/screens/processing_screen.dart';
@@ -21,7 +21,7 @@ class AppRouter {
       case AppRoutes.splash:
         return MaterialPageRoute<void>(builder: (_) => const SplashScreen());
       case AppRoutes.onboarding:
-        return MaterialPageRoute<void>(builder: (_) => const OnboardingScreen());
+        return MaterialPageRoute<void>(builder: (_) => const OnboardingPageViewScreen());
       case AppRoutes.home:
         return MaterialPageRoute<void>(builder: (_) => const BottomNavBarScreen());
       case AppRoutes.recording:

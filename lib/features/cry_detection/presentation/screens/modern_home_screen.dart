@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:cry_sense/core/constants/app_colors.dart';
 import 'package:cry_sense/core/routes/app_routes.dart';
+import 'package:cry_sense/core/services/quick_tips_service.dart';
 import 'package:cry_sense/features/cry_detection/presentation/controllers/cry_detection_provider.dart';
 import 'package:cry_sense/features/cry_detection/presentation/widgets/live_waveform.dart';
 import 'package:flutter/material.dart';
@@ -218,7 +219,7 @@ class _ModernHomeScreenState extends State<ModernHomeScreen> {
                       const SizedBox(width: 12),
                       Expanded(
                         child: Text(
-                          'Quick Tip: hold your baby upright for 5-10 minutes after feeding to reduce discomfort cries.',
+                          'Quick Tip: ${QuickTipsService.getRandomTip()}',
                           style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                               color: Theme.of(context).colorScheme.onSurface,
                                 fontWeight: FontWeight.w600,
