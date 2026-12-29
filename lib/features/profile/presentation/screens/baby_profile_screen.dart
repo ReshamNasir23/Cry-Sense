@@ -20,6 +20,7 @@ class BabyProfileScreen extends StatefulWidget {
 }
 
 class _BabyProfileScreenState extends State<BabyProfileScreen> {
+  final _formKey = GlobalKey<FormState>();
   final _nameController = TextEditingController();
   final _ageController = TextEditingController();
   final _weightController = TextEditingController();
@@ -90,7 +91,25 @@ class _BabyProfileScreenState extends State<BabyProfileScreen> {
     );
   }
 
+  String? _validateAge(String? value) {
+    final text = value?.trim() ?? '';
+    if (text.isEmpty) {
+      return 'Baby age is required';
+    }
+    final age = int.tryParse(text);
+    if (age == null) {
+      return 'Enter age in whole months';
+    }
+    if (age < 0 || age > 36) {
+      return 'Age must be between 0 and 36 months';
+    }
+    return null;
+  }
+
   Future<void> _save() async {
+    if (!(_formKey.currentState?.validate() ?? false)) {
+      return;
+    }
     final age = int.tryParse(_ageController.text.trim()) ?? 0;
     final weight = double.tryParse(_weightController.text.trim());
     final profileProvider = context.read<ProfileProvider>();
@@ -232,27 +251,31 @@ class _BabyProfileScreenState extends State<BabyProfileScreen> {
                         ),
                       ],
                     ),
-                    child: Column(
-                      children: [
-                        AppTextField(
-                          label: 'Baby Name',
-                          controller: _nameController,
-                        ),
-                        const SizedBox(height: 14),
-                        AppTextField(
-                          label: 'Age (months)',
-                          controller: _ageController,
-                          keyboardType: TextInputType.number,
-                        ),
-                        const SizedBox(height: 14),
-                        AppTextField(
-                          label: 'Weight (kg, optional)',
-                          controller: _weightController,
-                          keyboardType: const TextInputType.numberWithOptions(
-                            decimal: true,
+                    child: Form(
+                      key: _formKey,
+                      child: Column(
+                        children: [
+                          AppTextField(
+                            label: 'Baby Name',
+                            controller: _nameController,
                           ),
-                        ),
-                      ],
+                          const SizedBox(height: 14),
+                          AppTextField(
+                            label: 'Age (months)',
+                            controller: _ageController,
+                            keyboardType: TextInputType.number,
+                            validator: _validateAge,
+                          ),
+                          const SizedBox(height: 14),
+                          AppTextField(
+                            label: 'Weight (kg, optional)',
+                            controller: _weightController,
+                            keyboardType: const TextInputType.numberWithOptions(
+                              decimal: true,
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                   const SizedBox(height: 24),
